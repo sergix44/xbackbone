@@ -498,13 +498,17 @@ if (!function_exists('must_be_escaped')) {
      */
     function must_be_escaped($mime): bool
     {
+        // Any HTML, SVG or XML-family type can execute script when rendered
+        // inline by a browser (e.g. XHTML served as text/xml, application/xml,
+        // application/xhtml+xml, or image/svg+xml). Neutralize them all.
         $mimes = [
-            'text/htm',
-            'image/svg',
+            'htm',
+            'svg',
+            'xml',
         ];
 
         foreach ($mimes as $m) {
-            if (stripos($mime, $m) !== false) {
+            if (stripos((string) $mime, $m) !== false) {
                 return true;
             }
         }
