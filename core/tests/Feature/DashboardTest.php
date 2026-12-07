@@ -139,3 +139,13 @@ test('ListResources honours the same query string vocabulary the API uses', func
 
     expect(collect($result->items())->pluck('name')->all())->toBe(['match large', 'match small']);
 });
+
+test('the upload drawer tabs are bound to a component property', function () {
+    $this->actingAs(User::factory()->create());
+
+    // maryUI 2.9 dropped the static "selected" prop: unbound tabs entangle the
+    // whole component state and the browser recurses until the stack overflows.
+    Livewire::test(Dashboard::class)
+        ->assertSet('uploadTab', 'files')
+        ->assertSeeHtml("entangle('uploadTab')");
+});
