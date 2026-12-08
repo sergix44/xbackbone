@@ -23,6 +23,8 @@ class Dashboard extends Component
 
     public bool $showUploadDrawer = false;
 
+    public string $uploadTab = 'files';
+
     public array $files = [];
 
     public string $linkUrl = '';

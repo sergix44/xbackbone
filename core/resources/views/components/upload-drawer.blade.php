@@ -43,7 +43,7 @@
             @endunless
         </div>
 
-        <x-tabs selected="files">
+        <x-tabs wire:model="uploadTab">
             <x-tab name="files" label="Files" icon="o-cloud-arrow-up">
                 <div id="drop-area"
                      class="w-full p-6 border-2 border-dashed border-base-content/50 rounded-lg text-center relative">
