@@ -106,12 +106,12 @@ XBackBone records notable events (uploads, user and token changes, logins, …) 
 It is enabled by default and needs no configuration.
 
 ```dotenv
-ACTIVITY_LOGGER_ENABLED=true
+ACTIVITYLOG_ENABLED=true
 ```
 
 | Variable | Description |
 | -------- | ----------- |
-| `ACTIVITY_LOGGER_ENABLED` | Set to `false` to stop recording activity entirely. |
+| `ACTIVITYLOG_ENABLED` | Set to `false` to stop recording activity entirely. |
 
 Entries older than a year are pruned when you run `php xbb activitylog:clean` (schedule it if you
 want automatic housekeeping).

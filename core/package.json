@@ -6,6 +6,7 @@
         "build": "vite build"
     },
     "devDependencies": {
+        "@laravel/passkeys": "^0.4.1",
         "@tailwindcss/vite": "^4.3.1",
         "axios": "^1.18.0",
         "daisyui": "^5.5.23",
@@ -14,7 +15,6 @@
         "plyr": "^3.8.4",
         "tailwindcss": "^4.3.1",
         "vite": "^8.0.16",
-        "wavesurfer.js": "^7.12.8",
-        "@laravel/passkeys": "^0.2.0"
+        "wavesurfer.js": "^8.1.2"
     }
 }
