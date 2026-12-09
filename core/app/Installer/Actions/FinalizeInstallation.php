@@ -5,6 +5,7 @@ namespace XBB\Installer\Actions;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Laravel\Pennant\Feature;
 use Throwable;
 use XBB\Actions\Admin\CreateUser;
 use XBB\Installer\Exceptions\InstallationException;
@@ -46,8 +47,10 @@ class FinalizeInstallation
             ...StorageConfig::env($payload['storage']),
         ]);
 
-        // 3. Migrate against the freshly configured connection.
+        // 3. Migrate against the freshly configured connection, then persist
+        //    every feature default so the Sqids alphabet is fixed from now on.
         $this->migrate();
+        $this->storeFeatureDefaults();
 
         // 4. Create (or reuse) the first administrator.
         $admin = $this->createAdmin($payload['admin']);
@@ -143,6 +146,23 @@ class FinalizeInstallation
             Artisan::call('migrate', ['--force' => true]);
         } catch (Throwable $e) {
             throw InstallationException::atStep(2, __('Database migration failed: :error', ['error' => $e->getMessage()]), $e);
+        }
+    }
+
+    /**
+     * Before installation Pennant runs on the array store (see
+     * InstallerServiceProvider), and boot-time discovery registers the features
+     * on that store only, so the database store needs its own discovery.
+     * loadAll() inserts only missing rows, so a re-run keeps the stored values.
+     */
+    private function storeFeatureDefaults(): void
+    {
+        try {
+            $store = Feature::store('database');
+            $store->discover('XBB\\Features', app_path('Features'));
+            $store->loadAll();
+        } catch (Throwable $e) {
+            throw InstallationException::atStep(2, __('Could not store the default settings: :error', ['error' => $e->getMessage()]), $e);
         }
     }
 

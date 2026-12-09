@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Laravel\Pennant\Feature;
 use Sqids\Sqids;
 use XBB\Installer\Actions\FinalizeInstallation;
 use XBB\Installer\Support\InstallationState;
@@ -25,6 +26,12 @@ beforeEach(function () {
     // writes a cache file into the real bootstrap/cache. It is a best-effort
     // performance step, irrelevant to what these tests assert.
     Artisan::command('optimize', fn () => 0);
+
+    // Mirror the pre-install runtime, which InstallerServiceProvider skips under
+    // tests: Pennant defaults to the array store, and the database store has no
+    // features registered on it.
+    config(['pennant.default' => 'array']);
+    Feature::forgetDrivers();
 });
 
 afterEach(function () {
