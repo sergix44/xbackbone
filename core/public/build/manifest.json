@@ -1,17 +1,17 @@
 {
-  "_vendor-BV0mtPOj.css": {
-    "file": "assets/vendor-BV0mtPOj.css",
-    "src": "_vendor-BV0mtPOj.css"
+  "_vendor-BdfKE-Bp.css": {
+    "file": "assets/vendor-BdfKE-Bp.css",
+    "src": "_vendor-BdfKE-Bp.css"
   },
-  "_vendor-C7mPGHaX.js": {
-    "file": "assets/vendor-C7mPGHaX.js",
+  "_vendor-Cps3TU65.js": {
+    "file": "assets/vendor-Cps3TU65.js",
     "name": "vendor",
     "css": [
-      "assets/vendor-BV0mtPOj.css"
+      "assets/vendor-BdfKE-Bp.css"
     ]
   },
   "resources/css/app.css": {
-    "file": "assets/app-BSDsG7de.css",
+    "file": "assets/app-CgYvQqsd.css",
     "name": "app",
     "names": [
       "app.css"
@@ -20,12 +20,12 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CldzYjYK.js",
+    "file": "assets/app-BlriyJv8.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_vendor-C7mPGHaX.js"
+      "_vendor-Cps3TU65.js"
     ]
   }
 }
