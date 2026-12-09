@@ -98,3 +98,9 @@ jobs:
 
       - name: Run Pest
         run: php artisan test --parallel
+
+      # Some code under test catches errors and only logs them (e.g. preview
+      # generation), so the log holds the cause the test output can't show.
+      - name: Show Laravel log
+        if: failure()
+        run: cat storage/logs/laravel.log || true
