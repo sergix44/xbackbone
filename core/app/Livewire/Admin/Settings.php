@@ -25,6 +25,10 @@ class Settings extends Component
 
     public bool $apiDocsPublic = false;
 
+    public bool $markdownRemoteImages = true;
+
+    public int|string|null $markdownRenderLimit = null;
+
     public array $themes = [];
 
     public function mount(string $tab = 'general'): void
@@ -35,6 +39,8 @@ class Settings extends Component
             $this->signupEnabled = (bool) Feature::value('signup');
             $this->defaultTheme = (string) Feature::value('default-theme');
             $this->apiDocsPublic = (bool) Feature::value('public-api-docs');
+            $this->markdownRemoteImages = (bool) Feature::value('markdown-remote-images');
+            $this->markdownRenderLimit = (int) Feature::value('markdown-render-limit');
 
             $this->themes = collect(config('themes'))
                 ->map(fn ($theme, $key) => (object) ['id' => $theme, 'name' => $theme])
@@ -58,6 +64,30 @@ class Settings extends Component
     public function updateDefaultTheme(): void
     {
         Feature::activate('default-theme', $this->defaultTheme);
+
+        $this->success(__('Settings updated successfully!'));
+    }
+
+    public function updateMarkdownRemoteImages(): void
+    {
+        if ($this->markdownRemoteImages) {
+            Feature::activate('markdown-remote-images');
+        } else {
+            Feature::deactivate('markdown-remote-images');
+        }
+
+        $this->success(__('Settings updated successfully!'));
+    }
+
+    public function updateMarkdownRenderLimit(): void
+    {
+        // The preview shows no text above 1 MB, so a higher limit would have no effect.
+        $validated = $this->validate(
+            ['markdownRenderLimit' => ['required', 'integer', 'min:0', 'max:1024']],
+            attributes: ['markdownRenderLimit' => __('limit')],
+        );
+
+        Feature::activate('markdown-render-limit', (int) $validated['markdownRenderLimit']);
 
         $this->success(__('Settings updated successfully!'));
     }
