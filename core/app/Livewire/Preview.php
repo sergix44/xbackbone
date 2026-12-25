@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Mary\Traits\Toast;
 use XBB\Actions\Resource\RecordResourceView;
@@ -33,6 +34,7 @@ class Preview extends Component
      * Whether the resource is password-protected and the current visitor has not
      * unlocked it yet. While locked, the view renders only the password form.
      */
+    #[Locked]
     public bool $locked = false;
 
     public ?string $passwordInput = null;

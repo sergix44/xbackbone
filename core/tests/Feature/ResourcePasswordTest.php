@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use XBB\Livewire\Preview;
 use XBB\Models\Resource;
@@ -81,6 +82,17 @@ test('the preview shows an unlock form and hides content while locked', function
         ->assertDontSee($resource->raw_url, false);
 
     expect($resource->fresh()->views)->toBe(0);
+});
+
+test('a visitor cannot unlock the preview by changing the component state', function () {
+    $resource = Resource::factory()->text()->passwordProtected()->create(['data' => 'protected text']);
+
+    $component = Livewire::test(Preview::class, ['resource' => $resource])
+        ->assertSet('locked', true)
+        ->assertDontSee('protected text');
+
+    expect(fn () => $component->set('locked', false))
+        ->toThrow(CannotUpdateLockedPropertyException::class);
 });
 
 test('unlocking with the wrong password keeps the resource locked', function () {
