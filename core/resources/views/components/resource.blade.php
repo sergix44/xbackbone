@@ -21,6 +21,10 @@
                     <x-button icon="m-cloud-arrow-down" class="btn-ghost btn-xs btn-square text-info"
                               tooltip="{{ __('Download') }}" :link="route('download', ['resource' => $resource->code])" no-wire-navigate external/>
                 @endif
+                @if($resource->has_inline_content)
+                    <x-button icon="m-pencil-square" class="btn-ghost btn-xs btn-square text-primary"
+                              tooltip="{{ __('Edit') }}" :link="route('preview', ['resource' => $resource->code, 'edit' => 1])"/>
+                @endif
                 <x-button icon="{{ $resource->is_private ? 'm-eye' : 'm-eye-slash' }}"
                           class="btn-ghost btn-xs btn-square {{ $resource->is_private ? 'text-success' : 'text-warning' }}"
                           tooltip="{{ $resource->is_private ? __('Publish') : __('Hide') }}"

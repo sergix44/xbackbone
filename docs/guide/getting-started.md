@@ -30,7 +30,8 @@ Once you have access to an instance (your own or one you've been invited to):
 2. From the **dashboard**, drag a file onto the upload area — or create a **paste** or a
    **shortened link** instead.
 3. XBackBone gives you a **short share link**. Copy it and send it anywhere.
-4. Open the resource to set its **visibility** (public or private), add an optional **password**,
+4. Made a typo in a paste? Open it and choose **Edit**. The link stays the same.
+5. Open the resource to set its **visibility** (public or private), add an optional **password**,
    or give it an **expiration** date.
 
 That's the whole loop: upload, share, manage.

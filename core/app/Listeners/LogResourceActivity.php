@@ -2,6 +2,7 @@
 
 namespace XBB\Listeners;
 
+use XBB\Events\Resource\ResourceContentUpdated;
 use XBB\Events\Resource\ResourceDeleted;
 use XBB\Events\Resource\ResourceSettingsUpdated;
 use XBB\Events\Resource\ResourceUploaded;
@@ -27,6 +28,12 @@ class LogResourceActivity
     {
         activity()->performedOn($event->resource)->causedBy($event->causer)
             ->event('resource.updated')->log('resource.updated');
+    }
+
+    public function handleResourceContentUpdated(ResourceContentUpdated $event): void
+    {
+        activity()->performedOn($event->resource)->causedBy($event->causer)
+            ->event('resource.edited')->log('resource.edited');
     }
 
     public function handleResourceDeleted(ResourceDeleted $event): void

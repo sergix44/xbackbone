@@ -6,6 +6,7 @@ return [
         'published' => 'Made a file public',
         'hidden' => 'Made a file private',
         'updated' => 'Updated file settings',
+        'edited' => 'Edited a paste',
         'deleted' => 'Deleted a file',
     ],
     'user' => [
