@@ -56,6 +56,15 @@ class ResourceFile
             return $disk->path($this->resource->storage_path);
         }
 
+        return $this->temporaryPath();
+    }
+
+    /**
+     * A copy in the system's temporary directory, whatever the disk. For programs
+     * that may be confined to it, such as Ghostscript on Ubuntu.
+     */
+    public function temporaryPath(): string
+    {
         $path = sys_get_temp_dir().'/xbb-preview-'.bin2hex(random_bytes(8)).'.'.$this->resource->extension;
         $target = fopen($path, 'wb');
         stream_copy_to_stream($this->stream(), $target);

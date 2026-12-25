@@ -4,6 +4,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use XBB\Actions\Resource\Previews\ResourceFile;
 use XBB\Actions\Resource\Previews\VideoFramePreviewGenerator;
 use XBB\Jobs\GenerateResourcePreview;
 use XBB\Models\Properties\ResourceType;
@@ -129,6 +130,19 @@ test('generates a downscaled webp preview for a large raster image', function ()
     expect($width)->toBeLessThanOrEqual(config('previews.max_dimension'))
         ->and($height)->toBeLessThanOrEqual(config('previews.max_dimension'))
         ->and($resource->refresh()->preview_type)->toBe(ResourceType::IMAGE);
+});
+
+test('hands out a temporary copy of the stored file and removes it afterwards', function () {
+    $file = new ResourceFile(storedResource('pdf', pdfFixture()));
+
+    $path = $file->temporaryPath();
+
+    expect($path)->toStartWith(sys_get_temp_dir())
+        ->and(file_get_contents($path))->toBe(pdfFixture());
+
+    $file->cleanup();
+
+    expect(file_exists($path))->toBeFalse();
 });
 
 test('generates a preview from the first pdf page', function () {
