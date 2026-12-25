@@ -6,9 +6,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Mary\Traits\Toast;
 use XBB\Actions\Resource\RecordResourceView;
+use XBB\Actions\Resource\UpdatePasteContent;
+use XBB\Exceptions\QuotaExceededException;
 use XBB\Models\Resource;
 
 class Preview extends Component
@@ -37,6 +40,12 @@ class Preview extends Component
 
     public ?string $passwordInput = null;
 
+    /**
+     * Whether the owner opened the paste for editing (`?edit=1`).
+     */
+    #[Locked]
+    public bool $editing = false;
+
     public function mount(Resource $resource, RecordResourceView $recordResourceView, ?string $ext = null): void
     {
         view()->share('previewMode', true);
@@ -51,9 +60,11 @@ class Preview extends Component
 
         $this->locked = $resource->isLockedFor(auth()->user(), session()->driver());
 
+        $this->editing = request()->boolean('edit') && $this->canEdit();
+
         // Only a visitor who actually sees the content counts as a view; a locked
-        // page is counted later, once unlocked.
-        if (! $this->locked) {
+        // page is counted later, once unlocked. Opening the editor is not a view.
+        if (! $this->locked && ! $this->editing) {
             $recordResourceView($resource);
         }
     }
@@ -93,6 +104,42 @@ class Preview extends Component
         session()->put($this->resource->unlockSessionKey(), true);
 
         $this->redirect(route('preview', ['resource' => $this->resource->code]), navigate: true);
+    }
+
+    /**
+     * Only the owner may edit, and only pastes: an uploaded file has no text of
+     * its own to change, and a link is a redirect.
+     */
+    #[Computed]
+    public function canEdit(): bool
+    {
+        return auth()->id() === $this->resource->user_id
+            && $this->resource->has_inline_content
+            && ! $this->textTooLarge();
+    }
+
+    /**
+     * Replace the text of the paste, then return to its page, which renders the
+     * new content and the navbar actions together.
+     */
+    public function savePaste(string $content): void
+    {
+        abort_unless($this->canEdit(), 403);
+
+        $validated = validator(
+            ['content' => $content],
+            ['content' => ['required', 'string', 'max:'.self::MAX_TEXT_PREVIEW_BYTES]],
+        )->validate();
+
+        try {
+            app(UpdatePasteContent::class)($this->resource, $validated['content'], auth()->user());
+        } catch (QuotaExceededException $e) {
+            $this->error($e->getMessage());
+
+            return;
+        }
+
+        $this->success(__('Paste updated!'), redirectTo: $this->resource->preview_ext_url);
     }
 
     /**

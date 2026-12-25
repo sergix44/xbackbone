@@ -23,6 +23,7 @@ class ActivityEvent
         'resource.published' => ['icon' => 'o-eye', 'color' => 'info'],
         'resource.hidden' => ['icon' => 'o-eye-slash', 'color' => 'warning'],
         'resource.updated' => ['icon' => 'o-cog-6-tooth', 'color' => 'info'],
+        'resource.edited' => ['icon' => 'o-pencil-square', 'color' => 'info'],
         'resource.deleted' => ['icon' => 'o-trash', 'color' => 'error'],
         'user.created' => ['icon' => 'o-user-plus', 'color' => 'success'],
         'user.updated' => ['icon' => 'o-user', 'color' => 'info'],
