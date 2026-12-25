@@ -14,6 +14,7 @@ use XBB\Jobs\GenerateResourcePreview;
 use XBB\Models\Properties\ResourceType;
 use XBB\Models\Resource;
 use XBB\Models\User;
+use XBB\Support\Markdown;
 
 class StoreResource
 {
@@ -55,13 +56,15 @@ class StoreResource
             // Inherit the preview from a duplicate so the UI has one immediately.
             $inheritedPreviewType = $existing?->preview_type;
 
+            $extension = $isLink ? null : $this->resolveExtension($file, $name);
+
             $resource = Resource::query()->create([
                 'type' => $type,
                 'user_id' => $user->id,
                 'filename' => $file?->getClientOriginalName() ?? ($isLink ? null : $name),
                 'size' => $isLink ? null : ($file?->getSize() ?? strlen($data)),
-                'mime' => $isLink ? null : ($file?->getMimeType() ?: $mime ?: 'text/plain'),
-                'extension' => $isLink ? null : $this->resolveExtension($file, $name),
+                'mime' => $isLink ? null : Markdown::refineMime($file?->getMimeType() ?: $mime ?: 'text/plain', $extension),
+                'extension' => $extension,
                 'name' => $name,
                 'data' => $data,
                 'fingerprint' => $fingerprint,

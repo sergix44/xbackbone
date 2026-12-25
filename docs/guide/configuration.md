@@ -131,6 +131,9 @@ The admin **Settings** page controls behaviour you can change live, including:
 
 - **Sign-ups** — allow or block public registration.
 - **Default theme** — the daisyUI theme new visitors get.
+- **Remote images in rendered Markdown** — load them from the sites that host them, or show links
+  instead. Uploaded images are not affected.
+- **Largest Markdown file to render** — larger files only show their source. The default is 128 KB.
 - **User management** — roles, per-user disk quotas and usage statistics.
 - **Activity** — a searchable, category-filterable feed of instance-wide activity. Each user also
   sees their own activity under their profile.

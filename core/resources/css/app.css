@@ -99,3 +99,99 @@
 .hljs-strong {
     font-weight: bold;
 }
+
+/*
+ * Rendered Markdown. Tailwind's reset removes the browser's own styles for
+ * headings, lists and tables, so give them back in the colors of the theme.
+ */
+.markdown {
+    line-height: 1.7;
+    overflow-wrap: break-word;
+}
+
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+
+.markdown :is(p, ul, ol, pre, blockquote, table) { margin-block: 1rem; }
+.markdown li > :is(ul, ol, p) { margin-block: 0.25rem; }
+
+.markdown :is(h1, h2, h3, h4, h5, h6) {
+    margin-block: 1.5rem 0.75rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.markdown h1 { font-size: 1.875rem; }
+.markdown h2 { font-size: 1.5rem; }
+.markdown h3 { font-size: 1.25rem; }
+
+.markdown :is(h1, h2) {
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid color-mix(in oklch, var(--color-base-content) 10%, transparent);
+}
+
+.markdown :is(ul, ol) { padding-left: 1.75rem; }
+.markdown ul { list-style: disc; }
+.markdown ol { list-style: decimal; }
+.markdown li:has(> input[type="checkbox"]) { list-style: none; }
+.markdown li > input[type="checkbox"] { margin: 0 0.4rem 0 -1.4rem; }
+
+.markdown a {
+    color: var(--color-primary);
+    text-decoration: underline;
+}
+
+.markdown blockquote {
+    padding-left: 1rem;
+    border-left: 4px solid color-mix(in oklch, var(--color-base-content) 20%, transparent);
+    opacity: 0.8;
+}
+
+.markdown code {
+    padding: 0.15em 0.35em;
+    border-radius: var(--radius-selector);
+    background: var(--color-base-200);
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+}
+
+.markdown pre {
+    padding: 1rem;
+    overflow-x: auto;
+    border-radius: var(--radius-field);
+    background: var(--color-base-200);
+    line-height: 1.6;
+}
+
+.markdown pre code {
+    padding: 0;
+    background: none;
+}
+
+.markdown table {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.markdown :is(th, td) {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid color-mix(in oklch, var(--color-base-content) 15%, transparent);
+}
+
+.markdown th {
+    background: var(--color-base-200);
+    font-weight: 600;
+}
+
+.markdown hr {
+    margin-block: 1.5rem;
+    border-color: color-mix(in oklch, var(--color-base-content) 15%, transparent);
+}
+
+.markdown img {
+    display: inline-block;
+    max-width: 100%;
+}

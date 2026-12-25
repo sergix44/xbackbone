@@ -139,15 +139,34 @@
                         @php($lineCount = max(1, substr_count($text, "\n") + (str_ends_with($text, "\n") ? 0 : 1)))
                         <div x-ref="media"
                              class="w-full rounded-box shadow-sm overflow-hidden bg-base-100">
-                            <div x-data="codeHighlighter(@js($resource->extension))"
-                                 class="flex items-start overflow-y-auto max-h-[calc(100dvh-8rem)] font-mono text-sm leading-relaxed">
-                                <div aria-hidden="true"
-                                     class="shrink-0 select-none py-4 pl-4 pr-3 text-right tabular-nums opacity-40 border-r border-base-content/10">
-                                    @for($i = 1; $i <= $lineCount; $i++)
-                                        <div>{{ $i }}</div>
-                                    @endfor
+                            @php($markdown = \XBB\Support\Markdown::shouldRender($resource->mime, $text))
+                            <div x-data="{ rendered: @js($markdown) }">
+                                @if($markdown)
+                                    <div class="flex justify-end px-4 border-b border-base-content/10">
+                                        <div class="tabs tabs-border">
+                                            <button type="button" class="tab" :class="{ 'tab-active': rendered }"
+                                                    :aria-pressed="rendered" @click="rendered = true">{{ __('Rendered') }}</button>
+                                            <button type="button" class="tab" :class="{ 'tab-active': ! rendered }"
+                                                    :aria-pressed="! rendered" @click="rendered = false">{{ __('Source') }}</button>
+                                        </div>
+                                    </div>
+                                    {{-- Escaped by the renderer. Ignored by Livewire, so an update keeps the highlighting. --}}
+                                    <div x-show="rendered" x-data="markdownHighlighter" wire:ignore
+                                         class="markdown max-w-4xl mx-auto px-6 py-6">
+                                        {!! \XBB\Support\Markdown::render($text) !!}
+                                    </div>
+                                @endif
+                                <div x-data="codeHighlighter(@js($resource->extension))"
+                                     @if($markdown) x-show="! rendered" x-cloak @endif
+                                     class="flex items-start overflow-y-auto max-h-[calc(100dvh-8rem)] font-mono text-sm leading-relaxed">
+                                    <div aria-hidden="true"
+                                         class="shrink-0 select-none py-4 pl-4 pr-3 text-right tabular-nums opacity-40 border-r border-base-content/10">
+                                        @for($i = 1; $i <= $lineCount; $i++)
+                                            <div>{{ $i }}</div>
+                                        @endfor
+                                    </div>
+                                    <pre class="flex-1 min-w-0 overflow-x-auto py-4 px-4"><code x-ref="code">{{ $text }}</code></pre>
                                 </div>
-                                <pre class="flex-1 min-w-0 overflow-x-auto py-4 px-4"><code x-ref="code">{{ $text }}</code></pre>
                             </div>
                         </div>
                     @endif

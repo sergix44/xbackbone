@@ -26,7 +26,7 @@ features:
     linkText: Supported clients
   - icon: 🖼️
     title: Wide media support
-    details: Inline previews for images, video, audio (waveform), PDFs and syntax-highlighted code, plus pastes and link shortening.
+    details: Inline previews for images, video, audio (waveform), PDFs, Markdown and syntax-highlighted code, plus pastes and link shortening.
   - icon: ☁️
     title: Multiple storage backends
     details: Local disk, Amazon S3 (and S3-compatible services), FTP and SFTP — switch without touching your data model.
