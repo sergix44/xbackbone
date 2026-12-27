@@ -12,6 +12,7 @@ use XBB\Actions\Resource\StoreResource;
 use XBB\Jobs\GenerateResourcePreview;
 use XBB\Models\Properties\ResourceType;
 use XBB\Models\Resource;
+use XBB\Support\Markdown;
 
 class ImportLegacyResource
 {
@@ -62,6 +63,7 @@ class ImportLegacyResource
         $mime = mime_content_type($absolute) ?: 'application/octet-stream';
         $type = ResourceType::fromMime($mime);
         $extension = $this->resolveExtension((string) $row->filename, (string) $row->storage_path);
+        $mime = Markdown::refineMime($mime, $extension);
         $timestamp = $this->parseTimestamp($row->timestamp ?? null);
 
         return DB::transaction(function () use (

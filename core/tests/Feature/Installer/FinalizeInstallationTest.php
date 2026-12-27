@@ -101,7 +101,7 @@ it('performs a full install with sqlite and local storage', function () {
     // "global" scope, so the null sentinel never reaches the scope column.
     $features = DB::table('features')->pluck('scope', 'name')->all();
 
-    expect($features)->toHaveKeys(['id-alphabet', 'signup', 'default-theme', 'public-api-docs'])
+    expect($features)->toHaveKeys(['id-alphabet', 'signup', 'default-theme', 'public-api-docs', 'markdown-remote-images', 'markdown-render-limit'])
         ->and(array_values(array_unique($features)))->toBe(['global']);
 
     // The Sqids alphabet is locked to a permutation of the default alphabet, so

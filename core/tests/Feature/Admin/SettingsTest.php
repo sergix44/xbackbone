@@ -34,7 +34,9 @@ test('the settings page defaults to the general tab', function () {
         ->assertSet('tab', 'general')
         ->assertSee('Enable user sign up')
         ->assertSee('Default theme')
-        ->assertSee('Make API documentation public');
+        ->assertSee('Make API documentation public')
+        ->assertSee('Load remote images in rendered Markdown')
+        ->assertSee('Largest Markdown file to render');
 });
 
 test('the general tab warns when the queue runs synchronously', function () {
@@ -81,6 +83,49 @@ test('an admin can enable and disable user sign up', function () {
 
     expect(Feature::value('signup'))->toBeFalse();
 });
+
+test('an admin can stop remote images in rendered Markdown from loading and allow them again', function () {
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+    Livewire::test(Settings::class)
+        ->assertSet('markdownRemoteImages', true)
+        ->set('markdownRemoteImages', false)
+        ->call('updateMarkdownRemoteImages');
+
+    expect(Feature::value('markdown-remote-images'))->toBeFalse();
+
+    Livewire::test(Settings::class)
+        ->assertSet('markdownRemoteImages', false)
+        ->set('markdownRemoteImages', true)
+        ->call('updateMarkdownRemoteImages');
+
+    expect(Feature::value('markdown-remote-images'))->toBeTrue();
+});
+
+test('an admin can change the largest Markdown file to render', function () {
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+    Livewire::test(Settings::class)
+        ->assertSet('markdownRenderLimit', 128)
+        ->set('markdownRenderLimit', '512')
+        ->call('updateMarkdownRenderLimit')
+        ->assertHasNoErrors();
+
+    expect(Feature::value('markdown-render-limit'))->toBe(512);
+
+    Livewire::test(Settings::class)->assertSet('markdownRenderLimit', 512);
+});
+
+test('the Markdown limit has to be a whole number the preview can use', function (mixed $limit) {
+    $this->actingAs(User::factory()->create(['is_admin' => true]));
+
+    Livewire::test(Settings::class)
+        ->set('markdownRenderLimit', $limit)
+        ->call('updateMarkdownRenderLimit')
+        ->assertHasErrors('markdownRenderLimit');
+
+    expect(Feature::value('markdown-render-limit'))->toBe(128);
+})->with(['', '-1', '1025', '1.5', 'lots']);
 
 test('an admin can make the api documentation public and restrict it again', function () {
     $this->actingAs(User::factory()->create(['is_admin' => true]));

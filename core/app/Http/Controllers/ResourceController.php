@@ -12,6 +12,7 @@ use XBB\Actions\Resource\GetResourcePreview;
 use XBB\Actions\Resource\RecordResourceDownload;
 use XBB\Models\Properties\ResourceType;
 use XBB\Models\Resource;
+use XBB\Support\Markdown;
 
 class ResourceController extends Controller
 {
@@ -32,7 +33,7 @@ class ResourceController extends Controller
             ]);
         }
 
-        return Storage::response($resource->storage_path, $resource->filename);
+        return Storage::response($resource->storage_path, $resource->filename, $this->fileHeaders($resource));
     }
 
     public function thumbnail(Request $request, Resource $resource, GetResourcePreview $getResourcePreview)
@@ -60,7 +61,18 @@ class ResourceController extends Controller
             ]);
         }
 
-        return Storage::response($resource->storage_path, $resource->filename, disposition: 'attachment');
+        return Storage::response($resource->storage_path, $resource->filename, $this->fileHeaders($resource), 'attachment');
+    }
+
+    /**
+     * The storage detects the type of a file from its bytes, which cannot tell
+     * Markdown from plain text.
+     *
+     * @return array<string, string>
+     */
+    private function fileHeaders(Resource $resource): array
+    {
+        return $resource->mime === Markdown::MIME ? ['Content-Type' => Markdown::MIME] : [];
     }
 
     /**

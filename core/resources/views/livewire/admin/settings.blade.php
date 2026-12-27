@@ -91,6 +91,17 @@
                               wire:change="updateDefaultTheme()"
                               inline/>
 
+                    <div class="divider mt-8">{{ __('Markdown') }}</div>
+                    <x-toggle :label="__('Load remote images in rendered Markdown')"
+                              :hint="__('Sites that host these images can see the IP address of visitors. When disabled, they are shown as links. Images uploaded here are not affected.')"
+                              wire:model="markdownRemoteImages"
+                              wire:change="updateMarkdownRemoteImages()"/>
+                    <x-input :label="__('Largest Markdown file to render')"
+                             :hint="__('Larger files only show their source. Files are rendered on every visit, and 1024 KB can take several seconds. 0 turns rendering off.')"
+                             type="number" min="0" max="1024" step="1" suffix="KB"
+                             wire:model="markdownRenderLimit"
+                             wire:change="updateMarkdownRenderLimit()"/>
+
                     <div class="divider mt-8">{{ __('API Documentation') }}</div>
                     <x-toggle :label="__('Make API documentation public')"
                               :hint="__('Allow anyone to view the API docs. When disabled, only logged in users can access them.')"

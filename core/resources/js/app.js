@@ -156,6 +156,18 @@ Alpine.data('codeHighlighter', (language = null) => ({
     },
 }));
 
+// Highlight the fenced code blocks of a rendered Markdown document that name a language we know.
+Alpine.data('markdownHighlighter', () => ({
+    init() {
+        this.$root.querySelectorAll('pre code[class*="language-"]').forEach((code) => {
+            const language = code.className.match(/language-(\S+)/)[1];
+            if (hljs.getLanguage(language)) {
+                code.innerHTML = hljs.highlight(code.textContent, { language }).value;
+            }
+        });
+    },
+}));
+
 /**
  * Drives a gallery card whose preview is still being generated in the background
  * (the server rendered the card because preview_type === FUTURE). It polls the
