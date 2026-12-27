@@ -231,7 +231,8 @@ class MediaRepository
 
             $paths = array_column($files, 'path');
             $ids = $this->getMediaIdsByTagId($this->tagId);
-            $queryMedia = 'SELECT `uploads`.*, `users`.`user_code`, `users`.`username` FROM `uploads` LEFT JOIN `users` ON `uploads`.`user_id` = `users`.`id` WHERE `uploads`.`storage_path` IN ("'.implode('","', $paths).'") AND `uploads`.`id` IN ('.implode(',', $ids).')';
+            $params = array_merge(array_values($paths), $ids);
+            $queryMedia = 'SELECT `uploads`.*, `users`.`user_code`, `users`.`username` FROM `uploads` LEFT JOIN `users` ON `uploads`.`user_id` = `users`.`id` WHERE `uploads`.`storage_path` IN ('.$this->buildPlaceholders($paths).') AND `uploads`.`id` IN ('.$this->buildPlaceholders($ids).')';
         } else {
             if ($this->isAdmin) {
                 [, $queryPages] = $this->buildAdminQueries();
@@ -242,10 +243,15 @@ class MediaRepository
 
             $files = array_slice($files, $offset, $limit, true);
             $paths = array_column($files, 'path');
-            $queryMedia = 'SELECT `uploads`.*, `users`.`user_code`, `users`.`username` FROM `uploads` LEFT JOIN `users` ON `uploads`.`user_id` = `users`.`id` WHERE `uploads`.`storage_path` IN ("'.implode('","', $paths).'")';
+            $params = array_values($paths);
+            $queryMedia = 'SELECT `uploads`.*, `users`.`user_code`, `users`.`username` FROM `uploads` LEFT JOIN `users` ON `uploads`.`user_id` = `users`.`id` WHERE `uploads`.`storage_path` IN ('.$this->buildPlaceholders($paths).')';
         }
 
-        $medias = $this->db->query($queryMedia, $params)->fetchAll();
+        if ($this->text === null && empty($paths)) {
+            $medias = [];
+        } else {
+            $medias = $this->db->query($queryMedia, $params)->fetchAll();
+        }
 
         $paths = array_flip($paths);
         foreach ($medias as $media) {
@@ -347,12 +353,30 @@ class MediaRepository
      */
     protected function getTags(array $mediaIds)
     {
-        $allTags = $this->db->query('SELECT `uploads_tags`.`upload_id`,`tags`.`id`, `tags`.`name` FROM `uploads_tags` INNER JOIN `tags` ON `uploads_tags`.`tag_id` = `tags`.`id` WHERE `uploads_tags`.`upload_id` IN ("'.implode('","', $mediaIds).'") ORDER BY `tags`.`timestamp`')->fetchAll();
+        if (empty($mediaIds)) {
+            return [];
+        }
+
+        $allTags = $this->db->query(
+            'SELECT `uploads_tags`.`upload_id`,`tags`.`id`, `tags`.`name` FROM `uploads_tags` INNER JOIN `tags` ON `uploads_tags`.`tag_id` = `tags`.`id` WHERE `uploads_tags`.`upload_id` IN ('.$this->buildPlaceholders($mediaIds).') ORDER BY `tags`.`timestamp`',
+            array_values($mediaIds)
+        )->fetchAll();
         $tags = [];
         foreach ($allTags as $tag) {
             $tags[$tag->upload_id][$tag->id] = $tag->name;
         }
         return $tags;
+    }
+
+    /**
+     * Build a comma separated list of positional placeholders.
+     *
+     * @param  array  $values
+     * @return string
+     */
+    protected function buildPlaceholders(array $values): string
+    {
+        return implode(',', array_fill(0, count($values), '?'));
     }
 
     /**

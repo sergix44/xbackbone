@@ -100,6 +100,13 @@ class UploadController extends Controller
             return $e->response();
         }
 
+        $code = param($request, 'code');
+        if ($code !== null && (!is_string($code) || !preg_match('/^[A-Za-z0-9_-]{1,64}$/', $code))) {
+            $this->json['message'] = 'Invalid custom url code.';
+
+            return json($response, $this->json, 400);
+        }
+
         if (!$this->updateUserQuota($request, $user->id, $file->getSize())) {
             $this->json['message'] = 'User disk quota exceeded.';
 
@@ -107,7 +114,7 @@ class UploadController extends Controller
         }
 
         try {
-            $response = $this->saveMedia($response, $file, $user, param($request, 'code'));
+            $response = $this->saveMedia($response, $file, $user, $code);
         } catch (Exception $e) {
             $this->updateUserQuota($request, $user->id, $file->getSize(), true);
             throw $e;
