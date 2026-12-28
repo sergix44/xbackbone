@@ -8,15 +8,15 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Mary\Traits\Toast;
 use XBB\Actions\Resource\RecordResourceView;
 use XBB\Actions\Resource\UpdatePasteContent;
 use XBB\Exceptions\QuotaExceededException;
+use XBB\Livewire\Concerns\ConfirmsClipboardCopy;
 use XBB\Models\Resource;
 
 class Preview extends Component
 {
-    use Toast;
+    use ConfirmsClipboardCopy;
 
     /**
      * Largest text file rendered inline; larger files only offer a download.

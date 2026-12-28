@@ -20,7 +20,7 @@
     </div>
     <div class="navbar-center hidden lg:flex">
         @hasSection('menu-items')
-            <div class="z-50 flex items-center gap-2">
+            <div class="z-50 flex items-center gap-2" x-data>
                 @yield('menu-items')
             </div>
         @elseif(auth()->check())
