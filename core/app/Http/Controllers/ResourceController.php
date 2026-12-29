@@ -10,13 +10,14 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use XBB\Actions\Resource\DeleteResource;
 use XBB\Actions\Resource\GetResourcePreview;
 use XBB\Actions\Resource\RecordResourceDownload;
+use XBB\Actions\Resource\ServeResourceFile;
 use XBB\Models\Properties\ResourceType;
 use XBB\Models\Resource;
 use XBB\Support\Markdown;
 
 class ResourceController extends Controller
 {
-    public function raw(Resource $resource, RecordResourceDownload $recordResourceDownload): Response|StreamedResponse|RedirectResponse
+    public function raw(Request $request, Resource $resource, RecordResourceDownload $recordResourceDownload, ServeResourceFile $serveResourceFile): Response|StreamedResponse|RedirectResponse
     {
         if ($resource->type === ResourceType::LINK) {
             // For a link there is no file to serve: following it is a redirect,
@@ -33,7 +34,7 @@ class ResourceController extends Controller
             ]);
         }
 
-        return Storage::response($resource->storage_path, $resource->filename, $this->fileHeaders($resource));
+        return $serveResourceFile($request, $resource, $this->fileHeaders($resource));
     }
 
     public function thumbnail(Request $request, Resource $resource, GetResourcePreview $getResourcePreview)
