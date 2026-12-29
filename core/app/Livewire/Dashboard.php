@@ -8,18 +8,18 @@ use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Mary\Traits\Toast;
 use XBB\Actions\Resource\DeleteResource;
 use XBB\Actions\Resource\ListResources;
 use XBB\Actions\Resource\StoreResource;
 use XBB\Actions\Resource\ToggleResourceVisibility;
 use XBB\Actions\Resource\UpdateResourceSettings;
 use XBB\Exceptions\QuotaExceededException;
+use XBB\Livewire\Concerns\ConfirmsClipboardCopy;
 use XBB\Models\Resource;
 
 class Dashboard extends Component
 {
-    use Toast, WithFileUploads, WithPagination;
+    use ConfirmsClipboardCopy, WithFileUploads, WithPagination;
 
     public bool $showUploadDrawer = false;
 

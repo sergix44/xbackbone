@@ -231,11 +231,3 @@
     </div>
 @endif
 </div>
-
-@script
-<script>
-    Livewire.on('clipboard:copied', ({text}) => {
-        $wire.$call('success', 'Copied to clipboard', text);
-    });
-</script>
-@endscript
