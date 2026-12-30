@@ -15,10 +15,12 @@ The easiest way to upgrade is from the browser — no shell access required. As 
 **Settings → Updates**:
 
 1. XBackBone shows your **current version** and, if one exists, the **latest release**. Use
-   **Check now** to bypass the cache and re-query Packagist.
+   **Check now** to bypass the cache and re-query Packagist. Release candidates are only offered
+   while you are running one.
 2. Click **Upgrade** to update to the latest version. XBackBone rewrites the `xbackbone/core`
    requirement in the skeleton's `composer.json`, runs Composer, and then applies the new
-   migrations and rebuilds the caches for you. Progress is streamed live on the page.
+   migrations, rebuilds the caches and restarts the queue workers for you. Progress is streamed
+   live on the page.
 
 ::: warning Requirements
 The in-app updater only appears on a real deployment installed through the `app` skeleton and

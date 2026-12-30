@@ -20,7 +20,7 @@ return [
     | Version metadata source
     |--------------------------------------------------------------------------
     |
-    | Packagist metadata endpoint used to discover the latest stable release.
+    | Packagist metadata endpoint used to discover the latest release.
     | The lookup is cached for "cache_ttl" seconds; an explicit "Check now"
     | bypasses the cache.
     |

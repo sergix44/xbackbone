@@ -53,7 +53,7 @@ test('it detects a newer stable release on packagist', function () {
         ->and($result['updateAvailable'])->toBeTrue();
 });
 
-test('it ignores pre-release and development versions when picking the latest', function () {
+test('a stable install ignores pre-release and development versions', function () {
     fakePackagist(['2.0.0', '2.1.0-beta1', 'dev-master', '2.0.5']);
 
     $result = (new CheckForUpdate(updaterWithCurrent('2.0.0')))();
@@ -76,6 +76,32 @@ test('a development install treats any stable release as an available update', f
     $result = (new CheckForUpdate(updaterWithCurrent('dev-master')))();
 
     expect($result['updateAvailable'])->toBeTrue();
+});
+
+test('an install that is not on a stable release is offered pre-releases', function (string $current) {
+    fakePackagist(['4.0.0-RC2', '4.0.0-RC10', '4.0.0-RC1', '4.x-dev']);
+
+    $result = (new CheckForUpdate(updaterWithCurrent($current)))();
+
+    expect($result['latest'])->toBe('4.0.0-RC10')
+        ->and($result['updateAvailable'])->toBeTrue();
+})->with(['4.0.0-RC1', 'dev-master']);
+
+test('a release candidate is offered the stable release that follows it', function () {
+    fakePackagist(['4.0.0-RC1', '4.0.0-RC2', '4.0.0']);
+
+    $result = (new CheckForUpdate(updaterWithCurrent('4.0.0-RC2')))();
+
+    expect($result['latest'])->toBe('4.0.0')
+        ->and($result['updateAvailable'])->toBeTrue();
+});
+
+test('a release candidate is not offered an older stable release', function () {
+    fakePackagist(['4.0.3', '4.1.0-RC1']);
+
+    $result = (new CheckForUpdate(updaterWithCurrent('4.1.0-RC1')))();
+
+    expect($result['updateAvailable'])->toBeFalse();
 });
 
 test('no update is offered when already on the latest version', function () {

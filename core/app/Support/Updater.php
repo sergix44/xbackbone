@@ -50,12 +50,21 @@ class Updater
     }
 
     /**
-     * Whether the given version is a development branch or a pre-release, and
-     * therefore not directly comparable as a stable semver tag.
+     * Whether the given version is a development branch, which has no place in
+     * the order of the releases.
      */
     public function isDevVersion(string $version): bool
     {
-        return str_starts_with($version, 'dev-') || str_contains($version, '-');
+        return str_starts_with($version, 'dev-') || str_ends_with($version, '-dev');
+    }
+
+    /**
+     * Whether the given version is not a stable release: an alpha, a beta, a
+     * release candidate or a development branch.
+     */
+    public function isPreRelease(string $version): bool
+    {
+        return str_contains($version, '-');
     }
 
     /**
