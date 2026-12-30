@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Session;
 use Laravel\Passkeys\Actions\DeletePasskey;
 use Laravel\Passkeys\Passkey;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
 use Mary\Traits\Toast;
@@ -27,6 +28,11 @@ class Profile extends Component
         'reload' => '$refresh',
     ];
 
+    /**
+     * Locked, or the browser could switch to the two-factor tab from a page that
+     * did not ask to confirm the password.
+     */
+    #[Locked]
     public string $tab;
 
     public User $user;

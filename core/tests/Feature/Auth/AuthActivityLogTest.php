@@ -1,18 +1,12 @@
 <?php
 
-use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
-use XBB\Livewire\Auth\Login;
 use XBB\Models\User;
 
 test('a successful login logs auth.login', function () {
     $user = User::factory()->create();
 
-    Livewire::test(Login::class)
-        ->set('form.email', $user->email)
-        ->set('form.password', 'password')
-        ->call('authenticate')
-        ->assertHasNoErrors();
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
 
     $this->assertDatabaseHas('activity_log', [
         'description' => 'auth.login',
@@ -36,10 +30,7 @@ test('logging out logs auth.logout', function () {
 test('a failed login attempt logs auth.failed without leaking the password', function () {
     $user = User::factory()->create();
 
-    Livewire::test(Login::class)
-        ->set('form.email', $user->email)
-        ->set('form.password', 'wrong-password')
-        ->call('authenticate');
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password']);
 
     $activity = Activity::query()->where('description', 'auth.failed')->firstOrFail();
 
@@ -53,16 +44,10 @@ test('repeated failed logins trigger auth.lockout', function () {
     $user = User::factory()->create();
 
     for ($i = 0; $i < 5; $i++) {
-        Livewire::test(Login::class)
-            ->set('form.email', $user->email)
-            ->set('form.password', 'wrong-password')
-            ->call('authenticate');
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password']);
     }
 
-    Livewire::test(Login::class)
-        ->set('form.email', $user->email)
-        ->set('form.password', 'wrong-password')
-        ->call('authenticate');
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password']);
 
     $this->assertDatabaseHas('activity_log', [
         'description' => 'auth.lockout',

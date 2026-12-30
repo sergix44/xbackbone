@@ -2,12 +2,13 @@
 
 namespace XBB\Providers;
 
+use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
+use Livewire\Livewire;
 use XBB\Actions\Fortify\CreateNewUser;
 use XBB\Actions\Fortify\ResetUserPassword;
 use XBB\Actions\Fortify\UpdateUserPassword;
@@ -17,6 +18,7 @@ use XBB\Livewire\Auth\ForgotPassword;
 use XBB\Livewire\Auth\Login;
 use XBB\Livewire\Auth\Register;
 use XBB\Livewire\Auth\ResetPassword;
+use XBB\Livewire\Auth\TwoFactorChallenge;
 use XBB\Livewire\Auth\VerifyEmail;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -38,12 +40,6 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
-
-        RateLimiter::for('login', static function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
-        });
 
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id'));
@@ -76,5 +72,13 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::confirmPasswordView(static function () {
             return app()->call(ConfirmPassword::class);
         });
+
+        Fortify::twoFactorChallengeView(static function () {
+            return app()->call(TwoFactorChallenge::class);
+        });
+
+        // Livewire only runs the middleware of a page when it loads. This one also has to
+        // run before each action, or they would outlive the password confirmation.
+        Livewire::addPersistentMiddleware([RequirePassword::class]);
     }
 }

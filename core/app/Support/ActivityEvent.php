@@ -30,6 +30,9 @@ class ActivityEvent
         'user.deleted' => ['icon' => 'o-user-minus', 'color' => 'error'],
         'user.password_changed' => ['icon' => 'o-key', 'color' => 'warning'],
         'user.profile_updated' => ['icon' => 'o-identification', 'color' => 'info'],
+        'user.two_factor_enabled' => ['icon' => 'o-shield-check', 'color' => 'success'],
+        'user.two_factor_disabled' => ['icon' => 'o-shield-exclamation', 'color' => 'error'],
+        'user.recovery_codes_generated' => ['icon' => 'o-arrow-path', 'color' => 'warning'],
         'token.created' => ['icon' => 'o-command-line', 'color' => 'success'],
         'token.revoked' => ['icon' => 'o-command-line', 'color' => 'error'],
         'passkey.added' => ['icon' => 'o-finger-print', 'color' => 'success'],
@@ -39,6 +42,8 @@ class ActivityEvent
         'auth.registered' => ['icon' => 'o-user-plus', 'color' => 'success'],
         'auth.lockout' => ['icon' => 'o-lock-closed', 'color' => 'warning'],
         'auth.failed' => ['icon' => 'o-exclamation-triangle', 'color' => 'error'],
+        'auth.two_factor_failed' => ['icon' => 'o-shield-exclamation', 'color' => 'error'],
+        'auth.recovery_code_used' => ['icon' => 'o-key', 'color' => 'warning'],
     ];
 
     /**
