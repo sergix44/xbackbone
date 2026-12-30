@@ -64,6 +64,11 @@
 
                 @scope('cell_actions', $user)
                     <div class="flex justify-end gap-2">
+                        @if($user->hasEnabledTwoFactorAuthentication())
+                            <x-button :label="__('Reset two-factor')" icon="o-shield-exclamation" class="btn-soft btn-warning btn-sm"
+                                      wire:click="resetTwoFactor({{ $user->id }})"
+                                      wire:confirm="{{ __('Turn off two-factor login for this user? They will sign in with only their password until they set it up again.') }}"/>
+                        @endif
                         <x-button :label="__('Edit')" icon="o-pencil-square" class="btn-soft btn-sm" wire:click="openEdit({{ $user->id }})"/>
                         <x-button :label="__('Delete')" icon="o-trash" class="btn-soft btn-error btn-sm" wire:click="confirmDelete({{ $user->id }})"/>
                     </div>

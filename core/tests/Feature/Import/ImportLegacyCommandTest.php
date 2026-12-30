@@ -4,9 +4,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\PendingCommand;
-use Livewire\Livewire;
 use XBB\Jobs\GenerateResourcePreview;
-use XBB\Livewire\Auth\Login;
 use XBB\Models\Properties\ResourceType;
 use XBB\Models\Properties\UserStatus;
 use XBB\Models\Resource;
@@ -124,11 +122,8 @@ test('an imported user signs in with the legacy password, which is then rehashed
     importLegacy($this->legacy)->assertSuccessful();
     $admin = User::where('email', 'admin@old.test')->sole();
 
-    Livewire::test(Login::class)
-        ->set('form.email', 'admin@old.test')
-        ->set('form.password', 'secret-pw')
-        ->call('authenticate')
-        ->assertHasNoErrors();
+    $this->post(route('login.store'), ['email' => 'admin@old.test', 'password' => 'secret-pw'])
+        ->assertSessionHasNoErrors();
 
     $this->assertAuthenticatedAs($admin);
     expect(Hash::info($admin->refresh()->password)['algoName'])->toBe('argon2id')
@@ -138,11 +133,8 @@ test('an imported user signs in with the legacy password, which is then rehashed
 test('an imported user cannot sign in with a wrong password', function () {
     importLegacy($this->legacy)->assertSuccessful();
 
-    Livewire::test(Login::class)
-        ->set('form.email', 'admin@old.test')
-        ->set('form.password', 'wrong')
-        ->call('authenticate')
-        ->assertHasErrors('form.email');
+    $this->post(route('login.store'), ['email' => 'admin@old.test', 'password' => 'wrong'])
+        ->assertSessionHasErrors('email');
 
     $this->assertGuest();
 });

@@ -5,29 +5,24 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Passkeys\Passkey;
 use Laravel\Passkeys\Passkeys;
-use Livewire\Livewire;
-use XBB\Livewire\Auth\Login;
 use XBB\Models\Properties\UserStatus;
 use XBB\Models\User;
 
 test('a disabled user cannot sign in with the login form', function () {
     $user = User::factory()->disabled()->create();
 
-    Livewire::test(Login::class)
-        ->set('form.email', $user->email)
-        ->set('form.password', 'password')
-        ->call('authenticate')
-        ->assertHasErrors('form.email');
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email');
 
     $this->assertGuest();
 });
 
-test('a disabled user cannot sign in with a request to the login route', function () {
-    $user = User::factory()->disabled()->create();
+test('a disabled user is not asked for a two-factor code', function () {
+    $user = User::factory()->disabled()->withTwoFactor()->create();
 
-    $this->post(route('login'), ['email' => $user->email, 'password' => 'password']);
-
-    $this->assertGuest();
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email')
+        ->assertSessionMissing('login.id');
 });
 
 test('a passkey only signs in a user who is not disabled', function (UserStatus $status, bool $allowed) {

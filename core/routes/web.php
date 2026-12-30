@@ -44,6 +44,9 @@ Route::group(['middleware' => ['auth', 'verified']], static function () {
     Route::get('profile/export/download', [ExportController::class, 'download'])->name('user.profile.export');
     Route::livewire('profile/{tab?}', Profile::class)->name('user.profile')
         ->whereIn('tab', ['profile', 'tokens', 'passkeys', 'activity', 'export', 'delete']);
+    Route::livewire('profile/two-factor', Profile::class)->name('user.profile.two-factor')
+        ->defaults('tab', 'two-factor')
+        ->middleware('password.confirm');
 });
 
 Route::get('delete/{resource:code}', [ResourceController::class, 'delete'])->name('resource.delete')->middleware('signed');

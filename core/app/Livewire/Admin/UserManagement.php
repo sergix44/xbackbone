@@ -6,6 +6,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -158,6 +159,18 @@ class UserManagement extends Component
         unset($this->users);
 
         $this->success($message);
+    }
+
+    /**
+     * Turn two-factor login off for a user who lost both the phone and the recovery codes.
+     */
+    public function resetTwoFactor(int $id, DisableTwoFactorAuthentication $disable): void
+    {
+        $disable(User::query()->findOrFail($id));
+
+        unset($this->users);
+
+        $this->success(__('Two-factor login turned off for this user.'));
     }
 
     public function confirmDelete(int $id): void

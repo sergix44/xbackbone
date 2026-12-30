@@ -15,6 +15,9 @@ return [
         'deleted' => 'Deleted a user',
         'password_changed' => 'Changed the password',
         'profile_updated' => 'Updated the profile',
+        'two_factor_enabled' => 'Turned on two-factor login',
+        'two_factor_disabled' => 'Turned off two-factor login',
+        'recovery_codes_generated' => 'Generated new recovery codes',
     ],
     'token' => [
         'created' => 'Created an API token',
@@ -30,5 +33,7 @@ return [
         'registered' => 'Registered an account',
         'lockout' => 'Locked out after too many attempts',
         'failed' => 'Failed sign-in attempt',
+        'two_factor_failed' => 'Entered a wrong two-factor code',
+        'recovery_code_used' => 'Signed in with a recovery code',
     ],
 ];

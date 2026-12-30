@@ -29,6 +29,13 @@ APP_TIMEZONE=UTC
 | `APP_LOCALE` | Default UI language. |
 | `APP_TIMEZONE` | Server timezone for timestamps. |
 
+::: warning Keep `APP_KEY` with your backups
+`APP_KEY` is generated when you create the project, and it encrypts the
+[two-factor](#two-factor-login) secrets. If you restore a database without the key it was used with,
+users with two-factor login can't sign in. To change the key, put the old one in `APP_PREVIOUS_KEYS`
+so existing secrets can still be read.
+:::
+
 ### Database
 
 SQLite is the default and requires no server. To use MySQL/MariaDB or PostgreSQL, set the
@@ -142,6 +149,33 @@ The admin **Settings** page controls behaviour you can change live, including:
 
 Some of these are evaluated per user as well as globally — for example a user can pick their own
 theme, falling back to the global default when they haven't.
+
+## Two-factor login
+
+Each user can protect their account with a code from an authenticator app, such as Aegis, Google
+Authenticator or 1Password. It is optional and off by default.
+
+To turn it on, open **Profile → Two-factor**, confirm your password, scan the QR code and enter the
+code the app shows. Then save the **recovery codes**: each one signs you in once if you lose your
+phone.
+
+Only password logins ask for a code. Passkeys already require your device and its screen lock, and API
+tokens used by upload clients keep working as before.
+
+### When someone is locked out
+
+If a user has lost both their phone and their recovery codes, an administrator can click **Reset
+two-factor** next to them in **Settings → Users**. The user then signs in with only their password
+and can set it up again.
+
+If the only administrator is locked out, use the command line on the server:
+
+```bash
+php xbb xbackbone:reset-two-factor admin@example.com
+php xbb xbackbone:reset-two-factor admin@example.com --apply
+```
+
+The first command only shows what would happen. `--apply` makes the change.
 
 ## Applying changes
 

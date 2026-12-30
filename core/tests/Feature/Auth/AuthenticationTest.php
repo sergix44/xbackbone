@@ -15,31 +15,41 @@ test('login screen can be rendered', function () {
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
 
-    $component = Livewire::test(Login::class)
-        ->set('form.email', $user->email)
-        ->set('form.password', 'password');
-
-    $component->call('authenticate');
-
-    $component
-        ->assertHasNoErrors()
+    $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasNoErrors()
         ->assertRedirect(route('dashboard', absolute: false));
 
-    $this->assertAuthenticated();
+    $this->assertAuthenticatedAs($user);
 });
+
+test('users can authenticate when their email has capital letters', function () {
+    $user = User::factory()->create(['email' => 'Bob@Example.com']);
+
+    $this->post(route('login.store'), ['email' => 'Bob@Example.com', 'password' => 'password']);
+
+    $this->assertAuthenticatedAs($user);
+});
+
+test('users stay signed in only when they ask to be remembered', function (array $input, bool $remembered) {
+    $user = User::factory()->create();
+
+    $response = $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password', ...$input]);
+
+    $cookie = $response->getCookie(auth()->guard()->getRecallerName());
+    expect($cookie !== null)->toBe($remembered);
+})->with([
+    'checked' => [['remember' => '1'], true],
+    'unchecked' => [[], false],
+]);
 
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
-    $component = Livewire::test(Login::class)
-        ->set('form.email', $user->email)
-        ->set('form.password', 'wrong-password');
-
-    $component->call('authenticate');
-
-    $component
-        ->assertHasErrors()
-        ->assertNoRedirect();
+    $this->from(route('login'))
+        ->followingRedirects()
+        ->post(route('login.store'), ['email' => $user->email, 'password' => 'wrong-password'])
+        ->assertSee(__('auth.failed'))
+        ->assertSee($user->email);
 
     $this->assertGuest();
 });

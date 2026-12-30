@@ -243,3 +243,21 @@ test('an administrator can be disabled while another one can sign in', function 
 
     expect($other->fresh()->status)->toBe(UserStatus::DISABLED);
 });
+
+test('an admin can reset two-factor login for a user who is locked out', function () {
+    $admin = User::factory()->admin()->create();
+    $user = User::factory()->withTwoFactor()->create();
+    $this->actingAs($admin);
+
+    Livewire::test(UserManagement::class)
+        ->assertSee('Reset two-factor')
+        ->call('resetTwoFactor', $user->id)
+        ->assertDontSee('Reset two-factor');
+
+    expect($user->refresh()->hasEnabledTwoFactorAuthentication())->toBeFalse();
+    $this->assertDatabaseHas('activity_log', [
+        'description' => 'user.two_factor_disabled',
+        'subject_id' => $user->id,
+        'causer_id' => $admin->id,
+    ]);
+});

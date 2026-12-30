@@ -1,11 +1,12 @@
 <div>
-    <x-form wire:submit="authenticate" no-separator>
-        <x-input placeholder="Username" label="Username" type="email" wire:model="form.email" inline />
-        <x-input placeholder="Password" label="Password" type="password" wire:model="form.password" inline />
-        <x-checkbox label="Remember me" wire:model="form.remember"/>
+    <x-form method="post" action="{{ route('login.store') }}" no-separator>
+        @csrf
+        <x-input placeholder="Username" label="Username" type="email" name="email" value="{{ old('email') }}" error-field="email" inline />
+        <x-input placeholder="Password" label="Password" type="password" name="password" error-field="password" inline />
+        <x-checkbox label="Remember me" name="remember" value="1"/>
 
         <div class="flex flex-col gap-2 mt-6">
-            <x-button label="Login" class="btn-primary btn-block" type="submit" spinner="authenticate"/>
+            <x-button label="Login" class="btn-primary btn-block" type="submit"/>
             @feature('signup')
                 <x-button label="Register" class="btn-block" link="{{ route('register') }}"/>
             @endfeature

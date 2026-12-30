@@ -39,7 +39,8 @@ Prefer the command line, or the in-app updater isn't available? Upgrade by hand 
 
 ### Before you start
 
-- Take a **backup** of your database and your uploaded files.
+- Take a **backup** of your database, your uploaded files and your `.env` file, which holds the
+  `APP_KEY` that [two-factor login](/guide/configuration#two-factor-login) depends on.
 - Note your **current version** so you can roll back: `composer show xbackbone/core`.
 - Put the site into maintenance mode if you want zero in-flight writes:
 
