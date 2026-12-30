@@ -70,23 +70,32 @@ Route::middleware([EnsureResourceAccessible::class, ServeSocialEmbed::class])->g
 });
 
 /*
- * Legacy URL fallback. Old XBackBone links were /{userCode}/{code}[.ext]; resources imported from a
- * legacy instance keep their original code in `legacy_code`. Registered as the framework fallback so
- * it can never shadow a real route (e.g. Scramble's `docs/api`) regardless of route registration
- * order, and only handles the old two-segment links nothing else matched, permanently redirecting
- * them to the current /{code} URL.
+ * Legacy URL fallback. Old XBackBone links were /{userCode}/{code}[.ext] for the preview page, and
+ * /{userCode}/{code}/raw[.ext] or /{userCode}/{code}/download for the file itself; resources imported
+ * from a legacy instance keep their original code in `legacy_code`. Registered as the framework
+ * fallback so it can never shadow a real route (e.g. Scramble's `docs/api`) regardless of route
+ * registration order, and only handles the old links nothing else matched, permanently redirecting
+ * them to the current URL of the same kind.
  */
 Route::fallback(static function (Request $request) {
     // API 404s must keep their own (JSON) shape; never treat them as legacy links.
     abort_if($request->is('api/*'), 404);
 
-    $segments = explode('/', $request->path());
+    $isLegacyLink = preg_match(
+        '~^[^/]+/(?<code>[^/]+)(?:/(?<route>raw|download)(?:\.(?<ext>[^/]+))?)?$~',
+        $request->decodedPath(),
+        $link
+    );
 
-    abort_unless(count($segments) === 2, 404);
+    abort_unless($isLegacyLink === 1, 404);
 
     $resource = Resource::query()
-        ->where('legacy_code', pathinfo($segments[1], PATHINFO_FILENAME))
+        ->where('legacy_code', pathinfo($link['code'], PATHINFO_FILENAME))
         ->firstOrFail();
 
-    return redirect()->route('preview', ['resource' => $resource->code], 301);
+    $route = $link['route'] ?? 'preview';
+
+    return isset($link['ext'])
+        ? redirect()->route("{$route}.ext", ['resource' => $resource->code, 'ext' => $link['ext']], 301)
+        : redirect()->route($route, ['resource' => $resource->code], 301);
 })->name('legacy.redirect');

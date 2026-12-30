@@ -19,9 +19,28 @@ it('ignores the legacy extension and matches on the bare code', function () {
         ->assertStatus(301);
 });
 
-it('returns 404 for an unknown legacy code', function () {
-    $this->get('/someuser/missing')->assertNotFound();
-});
+it('redirects a legacy link to the file itself', function (string $link, string $target) {
+    $resource = Resource::factory()->create(['legacy_code' => 'my file']);
+
+    $this->get($link)
+        ->assertRedirect(url(str_replace('{code}', $resource->code, $target)))
+        ->assertStatus(301);
+})->with([
+    ['/someuser/my%20file/raw', '/raw/{code}'],
+    ['/someuser/my%20file/raw.png', '/raw/{code}.png'],
+    ['/someuser/my%20file/download', '/download/{code}'],
+]);
+
+it('returns 404 for links that are not legacy ones', function (string $link) {
+    Resource::factory()->create(['legacy_code' => 'oldcode']);
+
+    $this->get($link)->assertNotFound();
+})->with([
+    'unknown code' => '/someuser/missing',
+    'unknown code, direct link' => '/someuser/missing/raw.png',
+    'delete link' => '/someuser/oldcode/delete/token',
+    'other third segment' => '/someuser/oldcode/rawish',
+]);
 
 it('does not shadow the Scramble API docs route', function () {
     $route = app('router')->getRoutes()->match(Request::create('/docs/api', 'GET'));
