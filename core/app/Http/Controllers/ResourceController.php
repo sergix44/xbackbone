@@ -13,7 +13,6 @@ use XBB\Actions\Resource\RecordResourceDownload;
 use XBB\Actions\Resource\ServeResourceFile;
 use XBB\Models\Properties\ResourceType;
 use XBB\Models\Resource;
-use XBB\Support\Markdown;
 
 class ResourceController extends Controller
 {
@@ -30,11 +29,10 @@ class ResourceController extends Controller
         if ($resource->has_inline_content) {
             return response($resource->data, 200, [
                 'Content-Type' => $resource->mime ?: 'text/plain',
-                'X-Content-Type-Options' => 'nosniff',
             ]);
         }
 
-        return $serveResourceFile($request, $resource, $this->fileHeaders($resource));
+        return $serveResourceFile($request, $resource);
     }
 
     public function thumbnail(Request $request, Resource $resource, GetResourcePreview $getResourcePreview)
@@ -57,23 +55,11 @@ class ResourceController extends Controller
         if ($resource->has_inline_content) {
             return response($resource->data, 200, [
                 'Content-Type' => $resource->mime ?: 'text/plain',
-                'X-Content-Type-Options' => 'nosniff',
                 'Content-Disposition' => 'attachment; filename="'.addslashes($resource->filename ?? $resource->code).'"',
             ]);
         }
 
-        return Storage::response($resource->storage_path, $resource->filename, $this->fileHeaders($resource), 'attachment');
-    }
-
-    /**
-     * The storage detects the type of a file from its bytes, which cannot tell
-     * Markdown from plain text.
-     *
-     * @return array<string, string>
-     */
-    private function fileHeaders(Resource $resource): array
-    {
-        return $resource->mime === Markdown::MIME ? ['Content-Type' => Markdown::MIME] : [];
+        return Storage::response($resource->storage_path, $resource->filename, ['Content-Type' => $resource->mime], 'attachment');
     }
 
     /**

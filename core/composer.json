@@ -5,7 +5,7 @@
         "xbb",
         "core"
     ],
-    "license": "AGPL-3.0-only",
+    "license": "Apache-2.0",
     "require": {
         "php": "^8.4",
         "ext-zip": "*",
@@ -16,9 +16,10 @@
         "laravel/pennant": "^1.11",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.0",
         "league/flysystem-ftp": "^3.0",
         "league/flysystem-sftp-v3": "^3.0",
-        "livewire/livewire": "^4",
+        "livewire/livewire": "^4.4.14",
         "maennchen/zipstream-php": "^3",
         "php-ffmpeg/php-ffmpeg": "^1.4",
         "robsontenorio/mary": "^2.6",

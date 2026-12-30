@@ -10,9 +10,9 @@ use XBB\Support\Updater;
 
 class UpgradeCommand extends Command
 {
-    protected $signature = 'xbackbone:upgrade {--to= : Target version (defaults to the latest stable release)}';
+    protected $signature = 'xbackbone:upgrade {--to= : Target version (defaults to the latest release)}';
 
-    protected $description = 'Upgrade the XBackBone core package to the latest (or a specific) stable release';
+    protected $description = 'Upgrade the XBackBone core package to the latest (or a specific) release';
 
     public function handle(Updater $updater, CheckForUpdate $check, UpgradeApplication $upgrade): int
     {

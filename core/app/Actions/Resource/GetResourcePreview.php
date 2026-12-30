@@ -23,7 +23,7 @@ class GetResourcePreview
         if ($resource->type === ResourceType::IMAGE && $resource->is_displayable) {
 
             if ($width === null && $height === null && $quality === null) {
-                return Storage::response($resource->storage_path, $resource->filename);
+                return Storage::response($resource->storage_path, $resource->filename, ['Content-Type' => $resource->mime]);
             }
 
             $image = Image::make(Storage::read($resource->storage_path))

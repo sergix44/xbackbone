@@ -27,8 +27,13 @@ Create a new instance with Composer. This downloads the `app` skeleton, pulls in
 an application key for you:
 
 ```bash
-composer create-project xbackbone/app xbackbone
+composer create-project xbackbone/app xbackbone --stability=RC
 ```
+
+::: info Release candidate
+XBackBone 4 is available as a release candidate. Composer only installs stable releases by default,
+so `--stability=RC` is required until 4.0.0 is out.
+:::
 
 This leaves you with a ready-to-configure instance in the `xbackbone/` directory.
 

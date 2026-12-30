@@ -11,7 +11,7 @@ You can run the import in two ways:
 
 ## What gets migrated
 
-- **Users** are recreated in the new instance.
+- **Users** are recreated in the new instance and keep their passwords.
 - **Uploads** are imported as resources into your configured
   [storage backend](/guide/storage).
 - **Old links keep working.** Legacy codes are preserved (stored as `legacy_code`), and old

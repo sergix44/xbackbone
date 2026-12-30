@@ -79,8 +79,7 @@ class ImportLegacyCommand extends Command
         }
 
         $this->info('Legacy import complete.');
-        $this->line('Imported passwords are bcrypt: set HASH_VERIFY=false so migrated users can sign in; '
-            .'Laravel rehashes each password to the current algorithm on first login.');
+        $this->line('Migrated users can sign in with their existing passwords.');
         $this->line('Not migrated: legacy API tokens, tags and per-user preferences.');
 
         return self::SUCCESS;

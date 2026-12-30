@@ -35,7 +35,9 @@ class UpgradeApplication
         $succeeded = app('composer')
             ->setWorkingPath($appRoot)
             ->requirePackages(
-                ["{$package}:{$version}"],
+                // Without the flag Composer keeps every other package at its locked version,
+                // and refuses a release that needs a newer one.
+                ["{$package}:{$version}", '--with-all-dependencies'],
                 false,
                 $output,
                 config('updater.composer_binary'),
@@ -52,21 +54,31 @@ class UpgradeApplication
      * Run maintenance steps as fresh subprocesses so they execute the newly
      * installed code rather than the classes already loaded in this process.
      *
+     * The application cache is kept, as it holds the status of this upgrade.
+     *
      * @param  callable(string, string):void  $output
      */
     private function runPostUpgradeSteps(string $appRoot, callable $output): void
     {
         $steps = [
+            ['optimize:clear', '--except=cache'],
             ['migrate', '--force'],
-            ['optimize:clear'],
+            ['optimize'],
+            ['queue:restart'],
         ];
 
         foreach ($steps as $arguments) {
-            $output('out', "\nRunning xbb ".implode(' ', $arguments)."...\n");
+            $step = 'xbb '.implode(' ', $arguments);
 
-            Process::path($appRoot)
+            $output('out', "\nRunning {$step}...\n");
+
+            $result = Process::path($appRoot)
                 ->timeout(300)
                 ->run([php_binary(), $appRoot.'/xbb', ...$arguments], $output);
+
+            if ($result->failed()) {
+                throw new RuntimeException("The new version is installed, but \"{$step}\" failed.");
+            }
         }
     }
 }

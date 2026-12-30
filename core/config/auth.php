@@ -63,7 +63,8 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            // Eloquent without the disabled users, see AppServiceProvider.
+            'driver' => 'not-disabled',
             'model' => env('AUTH_MODEL', User::class),
         ],
 

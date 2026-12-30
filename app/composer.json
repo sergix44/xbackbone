@@ -1,7 +1,7 @@
 {
   "name": "xbackbone/app",
   "description": "The standalone xbackbone application",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "authors": [
     {
       "name": "Sergio Brighenti",
@@ -10,7 +10,7 @@
   ],
   "minimum-stability": "stable",
   "require": {
-    "xbackbone/core": "dev-master"
+    "xbackbone/core": "^4.0@RC"
   },
   "scripts": {
     "post-autoload-dump": [
