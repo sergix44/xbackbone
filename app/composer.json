@@ -10,7 +10,7 @@
   ],
   "minimum-stability": "stable",
   "require": {
-    "xbackbone/core": "dev-master"
+    "xbackbone/core": "^4.0@RC"
   },
   "scripts": {
     "post-autoload-dump": [

@@ -50,6 +50,9 @@ AWS_ENDPOINT=https://s3.your-provider.com
 AWS_USE_PATH_STYLE_ENDPOINT=true
 ```
 
+The credentials need permission to read, write and delete the objects of the bucket, and to list
+them (`s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` and `s3:ListBucket`).
+
 ::: tip
 Most non-AWS providers require `AWS_USE_PATH_STYLE_ENDPOINT=true`. If uploads fail with bucket/DNS
 errors, that is the first thing to flip.
