@@ -1,10 +1,12 @@
 <?php
 
-use Illuminate\Hashing\Argon2IdHasher;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\PendingCommand;
+use Livewire\Livewire;
 use XBB\Jobs\GenerateResourcePreview;
+use XBB\Livewire\Auth\Login;
 use XBB\Models\Properties\ResourceType;
 use XBB\Models\Properties\UserStatus;
 use XBB\Models\Resource;
@@ -111,18 +113,38 @@ test('it imports users with their mapped fields', function () {
         ->and($bob->quota)->toBe(1048576);
 });
 
-test('it stores the legacy password verbatim and it verifies when algorithm checking is off', function () {
+test('it stores the legacy password verbatim', function () {
     importLegacy($this->legacy)->assertSuccessful();
 
+    // No double hashing: the bcrypt hash is carried over untouched.
+    expect(User::where('email', 'admin@old.test')->sole()->password)->toBe($this->legacy['adminHash']);
+});
+
+test('an imported user signs in with the legacy password, which is then rehashed', function () {
+    importLegacy($this->legacy)->assertSuccessful();
     $admin = User::where('email', 'admin@old.test')->sole();
 
-    // No double hashing: the bcrypt hash is carried over untouched.
-    expect($admin->password)->toBe($this->legacy['adminHash']);
+    Livewire::test(Login::class)
+        ->set('form.email', 'admin@old.test')
+        ->set('form.password', 'secret-pw')
+        ->call('authenticate')
+        ->assertHasNoErrors();
 
-    // With HASH_VERIFY=false the bcrypt hash verifies (and Laravel rehashes on login).
-    $hasher = new Argon2IdHasher(['verify' => false]);
-    expect($hasher->check('secret-pw', $admin->password))->toBeTrue()
-        ->and($hasher->check('wrong', $admin->password))->toBeFalse();
+    $this->assertAuthenticatedAs($admin);
+    expect(Hash::info($admin->refresh()->password)['algoName'])->toBe('argon2id')
+        ->and(Hash::check('secret-pw', $admin->password))->toBeTrue();
+});
+
+test('an imported user cannot sign in with a wrong password', function () {
+    importLegacy($this->legacy)->assertSuccessful();
+
+    Livewire::test(Login::class)
+        ->set('form.email', 'admin@old.test')
+        ->set('form.password', 'wrong')
+        ->call('authenticate')
+        ->assertHasErrors('form.email');
+
+    $this->assertGuest();
 });
 
 test('it imports media with mapped fields and content-addressed storage', function () {

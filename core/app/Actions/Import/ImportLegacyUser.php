@@ -74,8 +74,7 @@ class ImportLegacyUser
     /**
      * Persist the legacy password hash verbatim, bypassing the model's `hashed` cast which
      * rejects a hash produced by an algorithm other than the application's current default.
-     * Laravel re-hashes it to the current algorithm on the user's first successful login
-     * (provided HASH_VERIFY is disabled so the legacy algorithm is accepted).
+     * Laravel re-hashes it to the current algorithm on the user's first successful login.
      */
     private function storeLegacyPassword(User $user, string $hash): void
     {

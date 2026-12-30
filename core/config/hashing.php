@@ -30,7 +30,7 @@ return [
 
     'bcrypt' => [
         'rounds' => env('BCRYPT_ROUNDS', 12),
-        'verify' => env('HASH_VERIFY', true),
+        'verify' => env('HASH_VERIFY', false),
     ],
 
     /*
@@ -42,13 +42,17 @@ return [
     | passwords are hashed using the Argon algorithm. These will allow you
     | to control the amount of time it takes to hash the given password.
     |
+    | "verify" refuses the passwords hashed with another algorithm. It is off
+    | because users imported from XBackBone 3.x bring their bcrypt hashes,
+    | which are replaced at their first login (see "rehash_on_login").
+    |
     */
 
     'argon' => [
         'memory' => env('ARGON_MEMORY', 65536),
         'threads' => env('ARGON_THREADS', 1),
         'time' => env('ARGON_TIME', 4),
-        'verify' => env('HASH_VERIFY', true),
+        'verify' => env('HASH_VERIFY', false),
     ],
 
     /*
