@@ -5,8 +5,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+## [3.8.4] - 2026-12-30
+> Install this version before XBackBone 4 comes out: the updater of the older versions can stop working after that, and they would have to be updated by hand.
+
+### Fixed
+- The updater installed the most recent release on GitHub, instead of the one it had offered. It could also offer the release candidates of XBackBone 4, which cannot be installed over 3.x: see [how to import your data](https://xbackbone.app/guide/legacy-import).
+
 ## [3.8.3] - 2026-12-30
-> This is the last release of the legacy 3.x line, and it fixes serious security issues: every installation should be updated.
+> This version fixes serious security issues: every installation should be updated.
 
 **After the update:**
 - If you updated from the command line, restart PHP (for example PHP-FPM): some servers keep running the old version until then.

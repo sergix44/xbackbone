@@ -17,16 +17,16 @@ use function urlFor;
 
 class UpgradeController extends Controller
 {
-    const GITHUB_SOURCE_API = 'https://api.github.com/repos/SergiX44/XBackBone/releases';
+    const GITHUB_SOURCE_API = 'https://api.github.com/repos/SergiX44/XBackBone/releases?per_page=100';
 
     /**
+     * @param  Request  $request
      * @param  Response  $response
-     *
      * @param  Logger  $logger
      * @param  Session  $session
      * @return Response
      */
-    public function upgrade(Response $response, Logger $logger, Session $session): Response
+    public function upgrade(Request $request, Response $response, Logger $logger, Session $session): Response
     {
         if (!extension_loaded('zip')) {
             $session->alert(lang('zip_ext_not_loaded'), 'danger');
@@ -40,28 +40,29 @@ class UpgradeController extends Controller
         }
 
         try {
-            $json = $this->getApiJson();
+            $release = $this->findUpdate($request);
         } catch (RuntimeException $e) {
             $session->alert($e->getMessage(), 'danger');
 
             return redirect($response, route('system'));
         }
 
-        if (version_compare($json[0]->tag_name, PLATFORM_VERSION, '<=')) {
+        if ($release === null) {
             $session->alert(lang('already_latest_version'), 'warning');
 
             return redirect($response, route('system'));
         }
 
+        $asset = $release->assets[0];
         $tmpFile = sys_get_temp_dir().DIRECTORY_SEPARATOR.'xbackbone_update.zip';
 
-        if (file_put_contents($tmpFile, file_get_contents($json[0]->assets[0]->browser_download_url)) === false) {
+        if (file_put_contents($tmpFile, file_get_contents($asset->browser_download_url)) === false) {
             $session->alert(lang('cannot_retrieve_file'), 'danger');
 
             return redirect($response, route('system'));
         }
 
-        if (filesize($tmpFile) !== $json[0]->assets[0]->size) {
+        if (filesize($tmpFile) !== $asset->size) {
             $session->alert(lang('file_size_no_match'), 'danger');
 
             return redirect($response, route('system'));
@@ -128,25 +129,12 @@ class UpgradeController extends Controller
             'upgrade' => false,
         ];
 
-        $acceptPrerelease = param($request, 'prerelease', 'false') === 'true';
-
         try {
-            $json = $this->getApiJson();
+            $release = $this->findUpdate($request);
 
-            foreach ($json as $release) {
-                if (
-                    $release->prerelease === $acceptPrerelease &&
-                    version_compare($release->tag_name, PLATFORM_VERSION, '>') &&
-                    version_compare($release->tag_name, '4.0.0', '<')
-                ) {
-                    $jsonResponse['message'] = lang('new_version_available', [$release->tag_name]);
-                    $jsonResponse['upgrade'] = true;
-                    break;
-                }
-
-                if (version_compare($release->tag_name, PLATFORM_VERSION, '<=')) {
-                    break;
-                }
+            if ($release !== null) {
+                $jsonResponse['message'] = lang('new_version_available', [$release->tag_name]);
+                $jsonResponse['upgrade'] = true;
             }
         } catch (RuntimeException $e) {
             $jsonResponse['status'] = 'ERROR';
@@ -169,6 +157,29 @@ class UpgradeController extends Controller
         return view()->render($response, 'dashboard/changelog.twig', [
             'content' => Parsedown::instance()->text(file_get_contents('CHANGELOG.md')),
         ]);
+    }
+
+    /**
+     * Find the newest release of the requested channel that can be installed over this version.
+     *
+     * @param  Request  $request
+     * @return object|null
+     */
+    protected function findUpdate(Request $request)
+    {
+        $acceptPrerelease = param($request, 'prerelease', 'false') === 'true';
+
+        foreach ($this->getApiJson() as $release) {
+            if (
+                $release->prerelease === $acceptPrerelease &&
+                version_compare($release->tag_name, PLATFORM_VERSION, '>') &&
+                version_compare($release->tag_name, '4.0.0-dev', '<') // lower than any 4.x prerelease
+            ) {
+                return $release;
+            }
+        }
+
+        return null;
     }
 
     protected function getApiJson()
