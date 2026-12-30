@@ -71,6 +71,11 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasMany(Resource::class);
     }
 
+    public function isDisabled(): bool
+    {
+        return $this->status === UserStatus::DISABLED;
+    }
+
     public function getAvatarAttribute(): string
     {
         return 'https://www.gravatar.com/avatar/'.hash('sha256', strtolower($this->email)).'?d=robohash&r=x';

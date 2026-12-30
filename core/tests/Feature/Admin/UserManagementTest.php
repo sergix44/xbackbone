@@ -217,3 +217,29 @@ test('the last administrator cannot be demoted', function () {
 
     expect($admin->fresh()->is_admin)->toBeTrue();
 });
+
+test('the last administrator who can sign in cannot be disabled', function () {
+    $admin = User::factory()->admin()->create();
+    User::factory()->admin()->disabled()->create();
+
+    $this->actingAs($admin);
+
+    Livewire::test(UserManagement::class)
+        ->call('openEdit', $admin->id)
+        ->set('status', UserStatus::DISABLED->value)
+        ->call('saveUser');
+
+    expect($admin->fresh()->status)->toBe(UserStatus::ENABLED);
+});
+
+test('an administrator can be disabled while another one can sign in', function () {
+    $this->actingAs(User::factory()->admin()->create());
+    $other = User::factory()->admin()->create();
+
+    Livewire::test(UserManagement::class)
+        ->call('openEdit', $other->id)
+        ->set('status', UserStatus::DISABLED->value)
+        ->call('saveUser');
+
+    expect($other->fresh()->status)->toBe(UserStatus::DISABLED);
+});
