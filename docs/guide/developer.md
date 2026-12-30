@@ -103,5 +103,5 @@ vendor/bin/phpstan analyse  # Static analysis (Larastan)
 ## Contributing
 
 Contributions are welcome. Please read the project's
-[Code of Conduct](https://github.com/SergiX44/XBackBone/blob/next/CODE_OF_CONDUCT.md) before
+[Code of Conduct](https://github.com/SergiX44/XBackBone/blob/master/CODE_OF_CONDUCT.md) before
 opening an issue or pull request, and make sure the quality tooling above passes.

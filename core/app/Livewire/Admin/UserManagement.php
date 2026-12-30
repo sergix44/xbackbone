@@ -4,6 +4,7 @@ namespace XBB\Livewire\Admin;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
@@ -125,6 +126,7 @@ class UserManagement extends Component
 
     public function saveUser(CreateUser $createUser, UpdateUser $updateUser): void
     {
+        $this->email = Str::lower($this->email);
         $this->validate($this->rules(), attributes: ['quotaMb' => __('quota')]);
 
         $attributes = [

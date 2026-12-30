@@ -3,6 +3,7 @@
 namespace XBB\Livewire\Auth;
 
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Laravel\Fortify\Fortify;
 use Laravel\Pennant\Feature;
@@ -27,7 +28,7 @@ class Register extends Component
     {
         $user = $creator->create([
             'name' => $this->name,
-            'email' => $this->email,
+            'email' => Str::lower($this->email),
             'password' => $this->password,
             'password_confirmation' => $this->password_confirmation,
         ]);

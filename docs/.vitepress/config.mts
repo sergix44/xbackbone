@@ -98,7 +98,7 @@ export default defineConfig({
     },
 
     editLink: {
-      pattern: `${repo}/edit/next/docs/:path`,
+      pattern: `${repo}/edit/master/docs/:path`,
       text: 'Edit this page on GitHub',
     },
 

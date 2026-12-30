@@ -99,18 +99,18 @@ test('an unlimited quota is stored as -1', function () {
     expect(User::query()->where('email', 'unlimited@example.com')->value('quota'))->toBe(-1);
 });
 
-test('creating a user with a duplicate email fails validation', function () {
+test('creating a user with a duplicate email fails validation', function (string $email) {
     $this->actingAs(User::factory()->admin()->create());
     User::factory()->create(['email' => 'taken@example.com']);
 
     Livewire::test(UserManagement::class)
         ->call('openCreate')
         ->set('name', 'Dup')
-        ->set('email', 'taken@example.com')
+        ->set('email', $email)
         ->set('password', 'password123')
         ->call('saveUser')
         ->assertHasErrors(['email']);
-});
+})->with(['taken@example.com', 'Taken@Example.com']);
 
 test('creating a user requires a password', function () {
     $this->actingAs(User::factory()->admin()->create());

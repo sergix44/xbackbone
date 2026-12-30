@@ -123,7 +123,8 @@ application URL, database, storage, the first admin account, and optional legacy
 
 `php artisan xbackbone:import` (and the installer's import step) migrates users and uploads from
 a legacy XBackBone instance. Legacy codes are preserved in `legacy_code`, and old
-`/{userCode}/{code}` links are permanently redirected to the new short URLs.
+`/{userCode}/{code}` links, including the direct `/raw` and `/download` ones, are permanently
+redirected to the new URLs.
 
 ## Development
 
