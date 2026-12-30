@@ -491,7 +491,7 @@ if (!function_exists('platform_mail')) {
 
 if (!function_exists('must_be_escaped')) {
     /**
-     * Return the system no-reply mail.
+     * Uploads shown as source code, instead of being rendered by the browser.
      *
      * @param $mime
      * @return bool
@@ -510,6 +510,20 @@ if (!function_exists('must_be_escaped')) {
         }
 
         return false;
+    }
+}
+
+if (!function_exists('isPassiveMedia')) {
+    /**
+     * Types that cannot run scripts in the page origin: everything else must be sandboxed when
+     * shown by the browser. PDFs have their own viewer, which does not open in a sandbox.
+     *
+     * @param $mime
+     * @return bool
+     */
+    function isPassiveMedia($mime): bool
+    {
+        return preg_match('~^(?:(?:image|video|audio)/(?!.*(?:svg|xml))[\w.+-]+|application/pdf)$~i', (string) $mime) === 1;
     }
 }
 

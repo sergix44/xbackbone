@@ -1,8 +1,14 @@
 <script src="https://www.google.com/recaptcha/api.js?render={{ recaptcha_site_key }}"></script>
 <script>
-    grecaptcha.ready(function () {
-        grecaptcha.execute('{{ recaptcha_site_key }}', {action: 'auth'}).then(function (token) {
-            $('#recaptcha_token').val(token);
+    // a token expires after two minutes, so it is requested when the form is submitted
+    $('#recaptcha_token').closest('form').on('submit', function (event) {
+        var form = this;
+        event.preventDefault();
+        grecaptcha.ready(function () {
+            grecaptcha.execute('{{ recaptcha_site_key }}', {action: 'auth'}).then(function (token) {
+                $('#recaptcha_token').val(token);
+                form.submit();
+            });
         });
     });
 </script>

@@ -46,6 +46,18 @@ class LoginControllerTest extends TestCase
     }
 
     /** @test */
+    public function it_never_login_with_an_empty_password()
+    {
+        // created by an admin without a password, waiting for the user to choose one
+        $this->createAdminUser('admin@example.com', 'admin', '');
+
+        $response = $this->post(route('login'), ['username' => 'admin', 'password' => '']);
+
+        $this->assertSame(route('login'), $response->getHeaderLine('Location'));
+        $this->assertFalse($_SESSION['logged'] ?? false);
+    }
+
+    /** @test */
     public function it_hide_register_by_default()
     {
         $response = $this->get(route('login.show'));

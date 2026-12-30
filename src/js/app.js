@@ -18,7 +18,7 @@ var app = {
                 $(file.previewElement)
                     .find('.dz-filename')
                     .children()
-                    .html('<a href="' + response.url + '">' + file.name + '</a>');
+                    .html($(document.createElement('a')).attr('href', response.url).text(file.name));
             },
             timeout: 0
         };

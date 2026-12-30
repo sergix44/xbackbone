@@ -5,6 +5,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## Unreleased
 
+## [3.8.3] - 2026-12-30
+> This is the last release of the legacy 3.x line, and it fixes serious security issues: every installation should be updated.
+
+**After the update:**
+- If you use NGINX, update your server configuration with the new [`nginx.conf`](https://github.com/SergiX44/XBackBone/blob/3.x/nginx.conf). The previous example allowed the PHP files in the `storage/` folder to be executed.
+- If you use the local storage, look for `.htaccess` files inside the `storage/` folder, and delete them: XBackBone never creates one.
+
+### Security
+- A user able to upload files could run PHP code on the server, by choosing the name of the stored file. The names of the stored files are now always generated.
+- A user could write files in the folder of another user, with a custom url code.
+- Fixed an SQL injection in the uploads list, when sorted by size.
+- Fixed uploads (HTML, SVG, XML) able to run scripts as the user who opens them: raw files that can contain scripts are now isolated by the browser.
+- Login with an empty password is always refused. It was accepted for the users created without a password, and, with the LDAP servers that allow it, for the LDAP users who had never logged in.
+- The login, registration and password recovery are now refused when the reCAPTCHA verification fails, or when Google cannot be reached.
+- Users could change the vanity url of the uploads of other users.
+- The name of an uploaded file could inject HTML in the upload page, and in the oEmbed response of a video.
+- The redirects after an error no longer use the address sent by the browser.
+- Updated `slim/psr7` to 1.5.3, `guzzlehttp/psr7` to 2.13.9 and `mtdowling/jmespath.php` to 2.11.0, fixing their security advisories.
+
+### Changed
+- Custom url codes that cannot work in a url (empty, longer than 64 characters, or with slashes) are refused.
+
+### Fixed
+- An upload refused because its custom url code was already taken was still counted in the disk quota.
+
 ## [3.8.2] - 2026-06-28
 > This is the final planned maintenance release of the legacy 3.x line.
 

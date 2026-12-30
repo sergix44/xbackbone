@@ -48,15 +48,16 @@ class LoginController extends AuthController
         }
 
         $username = param($request, 'username');
-        $password = param($request, 'password');
+        $password = (string) param($request, 'password');
         $user = $this->database->query('SELECT `id`, `email`, `username`, `password`,`is_admin`, `active`, `current_disk_quota`, `max_disk_quota`, `ldap`, `copy_raw` FROM `users` WHERE `username` = ? OR `email` = ? LIMIT 1', [$username, $username])->fetch();
 
-        if ($this->config['ldap']['enabled'] && (!$user || $user->ldap ?? true)) {
-            $user = $this->ldapLogin($request, $username, param($request, 'password'), $user);
+        // an LDAP server can accept a bind without password as anonymous, whoever the user is
+        if ($password !== '' && $this->config['ldap']['enabled'] && (!$user || $user->ldap ?? true)) {
+            $user = $this->ldapLogin($request, $username, $password, $user);
         }
 
         $validator
-            ->alertIf(!$user || !password_verify($password, $user->password), 'bad_login')
+            ->alertIf($password === '' || !$user || !password_verify($password, $user->password), 'bad_login')
             ->alertIf(isset($this->config['maintenance']) && $this->config['maintenance'] && !($user->is_admin ?? true), 'maintenance_in_progress', 'info')
             ->alertIf(!($user->active ?? false), 'account_disabled');
 

@@ -23,9 +23,7 @@ class ClientController extends Controller
         $user = make(UserRepository::class)->get($request, $id, true);
     
         if (!$user->token) {
-            $this->session->alert(lang('no_upload_token'), 'danger');
-    
-            return redirect($response, $request->getHeaderLine('Referer'));
+            return $this->redirectWithoutToken($response, $user);
         }
     
         $fileBaseName = $user->username . '-ShareX'; // Base file name without extension
@@ -107,9 +105,7 @@ class ClientController extends Controller
         $user = make(UserRepository::class)->get($request, $id, true);
 
         if (!$user->token) {
-            $this->session->alert(lang('no_upload_token'), 'danger');
-
-            return redirect($response, $request->getHeaderLine('Referer'));
+            return $this->redirectWithoutToken($response, $user);
         }
 
         return view()->render(
@@ -138,9 +134,7 @@ class ClientController extends Controller
         $user = make(UserRepository::class)->get($request, $id, true);
 
         if (!$user->token) {
-            $this->session->alert(lang('no_upload_token'), 'danger');
-
-            return redirect($response, $request->getHeaderLine('Referer'));
+            return $this->redirectWithoutToken($response, $user);
         }
 
         return view()->render(
@@ -152,5 +146,19 @@ class ClientController extends Controller
                 'token' => $user->token,
             ]
         );
+    }
+
+    /**
+     * Go back to the page with the clients configuration, where the missing token can be generated.
+     *
+     * @param  Response  $response
+     * @param $user
+     * @return Response
+     */
+    protected function redirectWithoutToken(Response $response, $user): Response
+    {
+        $this->session->alert(lang('no_upload_token'), 'danger');
+
+        return redirect($response, $user->id === $this->session->get('user_id') ? route('profile') : route('user.edit', ['id' => $user->id]));
     }
 }
