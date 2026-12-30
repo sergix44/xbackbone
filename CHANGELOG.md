@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 The changes of the 3.x versions are in the [changelog of the `3.x` branch](https://github.com/sergix44/XBackBone/blob/3.x/CHANGELOG.md).
 
-## [4.0.0-RC1] - 2026-12-30
+## [4.0.0-RC1] - 2026-12-31
 > XBackBone 4 is a complete rewrite. It is a new installation, not an update of 3.x: see [how to import your users and uploads](https://xbackbone.app/guide/legacy-import).
 
 ### Added
