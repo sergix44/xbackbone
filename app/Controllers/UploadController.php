@@ -96,6 +96,11 @@ class UploadController extends Controller
             $user = $this->database->query('SELECT * FROM `users` WHERE `token` = ? LIMIT 1', param($request, 'token'))->fetch();
 
             $this->validateUser($request, $response, $file, $user);
+
+            $code = param($request, 'code');
+            if ($code !== null) {
+                $this->validateCode($response, $code);
+            }
         } catch (ValidationException $e) {
             return $e->response();
         }
@@ -107,7 +112,7 @@ class UploadController extends Controller
         }
 
         try {
-            $response = $this->saveMedia($response, $file, $user, param($request, 'code'));
+            $response = $this->saveMedia($response, $file, $user, $code);
         } catch (Exception $e) {
             $this->updateUserQuota($request, $user->id, $file->getSize(), true);
             throw $e;
@@ -173,32 +178,66 @@ class UploadController extends Controller
         }
     }
 
+    /**
+     * @param  Response  $response
+     * @param $code
+     * @return void
+     * @throws ValidationException
+     */
+    protected function validateCode(Response $response, $code)
+    {
+        // anything that fits in a single segment of the url
+        if (!is_string($code) || preg_match('~^[^/\\\\[:cntrl:]]{1,64}$~Du', $code) !== 1) {
+            $this->json['message'] = 'Custom url code not valid.';
+
+            throw new ValidationException(json($response, $this->json, 400));
+        }
+
+        if ($this->database->query('SELECT COUNT(*) AS `count` FROM `uploads` WHERE `code` = ?', $code)->fetch()->count > 0) {
+            $this->json['message'] = 'Custom url code already exists.';
+
+            throw new ValidationException(json($response, $this->json, 409));
+        }
+    }
+
+    /**
+     * The storage can be inside the web root, so nothing sent by the client can be part of the
+     * path, except for an extension that the web server does not execute.
+     *
+     * @param $user
+     * @param  string  $name
+     * @param  string  $extension
+     * @return string
+     */
+    protected function storagePath($user, string $name, string $extension): string
+    {
+        $path = "$user->user_code/$name";
+
+        if (!preg_match('/^[a-z0-9]{1,16}$/Di', $extension) || preg_match('/^ph(p\d*|ps|t|tml?|ar)$/Di', $extension)) {
+            return $path;
+        }
+
+        return "$path.$extension";
+    }
 
     /**
      * @param  Response  $response
      * @param  UploadedFileInterface  $file
      * @param $user
-     * @param $code
+     * @param  string|null  $code
      * @return Response
      * @throws \League\Flysystem\FileExistsException
      * @throws \League\Flysystem\FileNotFoundException
      */
     protected function saveMedia(Response $response, UploadedFileInterface $file, $user, $code = null)
     {
-        if ($code === null) {
-            do {
-                $code = humanRandomString();
-            } while ($this->database->query('SELECT COUNT(*) AS `count` FROM `uploads` WHERE `code` = ?', $code)->fetch()->count > 0);
-        } else {
-            $existingCodeCount = $this->database->query('SELECT COUNT(*) AS `count` FROM `uploads` WHERE `code` = ?', $code)->fetch()->count;
-            if ($existingCodeCount > 0) {
-                $this->json['message'] = 'Custom url code already exists.';
-                return json($response, $this->json, 409);
-            }
-        }
+        do {
+            $name = humanRandomString();
+        } while ($this->database->query('SELECT COUNT(*) AS `count` FROM `uploads` WHERE `code` = ?', $name)->fetch()->count > 0);
 
-        $fileInfo = pathinfo($file->getClientFilename());
-        $storagePath = "$user->user_code/$code.$fileInfo[extension]";
+        $code = $code ?? $name;
+        $extension = pathinfo($file->getClientFilename(), PATHINFO_EXTENSION);
+        $storagePath = $this->storagePath($user, $name, $extension);
 
         $this->storage->writeStream($storagePath, $file->getStream()->detach());
 
@@ -216,8 +255,8 @@ class UploadController extends Controller
         }
 
         $this->json['message'] = 'OK';
-        $this->json['url'] = urlFor("/{$user->user_code}/{$code}.{$fileInfo['extension']}");
-        $this->json['raw_url'] = urlFor("/{$user->user_code}/{$code}/raw.{$fileInfo['extension']}");
+        $this->json['url'] = urlFor("/{$user->user_code}/{$code}.{$extension}");
+        $this->json['raw_url'] = urlFor("/{$user->user_code}/{$code}/raw.{$extension}");
 
         $this->logger->info("User $user->username uploaded new media.", [$mediaId]);
 

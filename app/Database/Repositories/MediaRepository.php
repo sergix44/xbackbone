@@ -207,44 +207,22 @@ class MediaRepository
 
         array_multisort(array_column($files, 'size'), $this->buildOrderBy(), SORT_NUMERIC, $files);
 
-        $params = [];
-        $queryPagesParams = [];
+        [$queryMedia, $queryPages] = $this->isAdmin ? $this->buildAdminQueries() : $this->buildUserQueries();
 
+        $params = $this->isAdmin ? [] : [$this->userId];
         if ($this->text !== null) {
-            if ($this->isAdmin) {
-                [$queryMedia, $queryPages] = $this->buildAdminQueries();
-            } else {
-                [$queryMedia, $queryPages] = $this->buildUserQueries();
-                $params[] = $this->userId;
-            }
-
             $params[] = '%'.htmlentities($this->text).'%';
-            $queryPagesParams = $params;
-            $paths = array_column($files, 'path');
-        } elseif ($this->tagId !== null) {
-            if ($this->isAdmin) {
-                [, $queryPages] = $this->buildAdminQueries();
-            } else {
-                [, $queryPages] = $this->buildUserQueries();
-                $queryPagesParams[] = $this->userId;
-            }
+        }
+        $queryPagesParams = $params;
 
-            $paths = array_column($files, 'path');
-            $ids = $this->getMediaIdsByTagId($this->tagId);
-            $queryMedia = 'SELECT `uploads`.*, `users`.`user_code`, `users`.`username` FROM `uploads` LEFT JOIN `users` ON `uploads`.`user_id` = `users`.`id` WHERE `uploads`.`storage_path` IN ("'.implode('","', $paths).'") AND `uploads`.`id` IN ('.implode(',', $ids).')';
-        } else {
-            if ($this->isAdmin) {
-                [, $queryPages] = $this->buildAdminQueries();
-            } else {
-                [, $queryPages] = $this->buildUserQueries();
-                $queryPagesParams[] = $this->userId;
-            }
-
+        if ($this->text === null && $this->tagId === null) {
             $files = array_slice($files, $offset, $limit, true);
-            $paths = array_column($files, 'path');
-            $queryMedia = 'SELECT `uploads`.*, `users`.`user_code`, `users`.`username` FROM `uploads` LEFT JOIN `users` ON `uploads`.`user_id` = `users`.`id` WHERE `uploads`.`storage_path` IN ("'.implode('","', $paths).'")';
+            $in = implode(',', array_fill(0, count($files), '?')) ?: 'NULL'; // an empty list is a syntax error on MySQL
+            $queryMedia .= ($this->isAdmin ? ' WHERE' : ' AND')." `uploads`.`storage_path` IN ($in)";
+            $params = array_merge($params, array_column($files, 'path'));
         }
 
+        $paths = array_column($files, 'path');
         $medias = $this->db->query($queryMedia, $params)->fetchAll();
 
         $paths = array_flip($paths);
@@ -259,7 +237,7 @@ class MediaRepository
             $media = $paths[$file['path']];
             if (is_object($media)) {
                 $media->size = humanFileSize($file['size']);
-                $media->extension = $file['extension'];
+                $media->extension = pathinfo($media->filename, PATHINFO_EXTENSION);
                 $media->mimetype = $file['mimetype'];
                 $this->media[] = $media;
                 if (array_key_exists($media->id, $tags)) {

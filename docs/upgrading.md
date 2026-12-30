@@ -27,6 +27,7 @@ If, for whatever reason, the web UI is not accessible, you can upgrade from CLI:
 + Download and extract the release zip to your document root, overwriting any file.
 + Run the command `php\migrate`.
 + Run the command `php\clean`.
++ Restart PHP (for example PHP-FPM), or some servers will keep running the old version.
 + Done.
 
 ### Pre-release channel

@@ -74,9 +74,10 @@ class OembedController extends Controller
                 'type' => 'photo',
             ]);
         } elseif ($type === 'video') {
+            $src = htmlspecialchars($url, ENT_QUOTES);
             $oembedData = array_merge($oembedData, [
                 'type' => 'video',
-                'html' => "<iframe src='{$url}' width='{$this->width}' height='{$this->height}'></iframe>",
+                'html' => "<iframe src='{$src}' width='{$this->width}' height='{$this->height}'></iframe>",
             ]);
         }
         return json($response, $oembedData);

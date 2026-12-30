@@ -158,11 +158,6 @@ class MediaController extends Controller
             throw new HttpBadRequestException($request);
         }
 
-        if (must_be_escaped($this->storage->getMimetype($media->storage_path))) {
-            $response = $this->streamMedia($request, $response, $this->storage, $media);
-            return $response->withHeader('Content-Type', 'text/plain');
-        }
-
         return $this->streamMedia($request, $response, $this->storage, $media);
     }
 
@@ -333,13 +328,13 @@ class MediaController extends Controller
         if (!$user) {
             $this->session->alert(lang('token_not_found'), 'danger');
 
-            return redirect($response, $request->getHeaderLine('Referer'));
+            return redirect($response, route('public', ['userCode' => $media->user_code, 'mediaCode' => $media->code]));
         }
 
         if (!$user->active) {
             $this->session->alert(lang('account_disabled'), 'danger');
 
-            return redirect($response, $request->getHeaderLine('Referer'));
+            return redirect($response, route('public', ['userCode' => $media->user_code, 'mediaCode' => $media->code]));
         }
 
         if ($this->session->get('admin', false) || $user->id === $media->user_id) {
@@ -396,6 +391,17 @@ class MediaController extends Controller
         set_time_limit(0);
         $this->session->close();
         $mime = $storage->getMimetype($media->storage_path);
+
+        if ($disposition === 'inline') {
+            if (must_be_escaped($mime)) {
+                $mime = 'text/plain';
+            }
+
+            $response = $response->withHeader('X-Content-Type-Options', 'nosniff');
+            if (!isPassiveMedia($mime)) {
+                $response = $response->withHeader('Content-Security-Policy', 'sandbox');
+            }
+        }
 
         if ((param($request, 'width') !== null || param($request, 'height') !== null) && explode(
             '/',
@@ -513,6 +519,7 @@ class MediaController extends Controller
         header("Content-Type: $mime");
         header('Content-Length: '.($end - $start + 1));
         header('Accept-Ranges: bytes');
+        header('X-Content-Type-Options: nosniff');
         header("Content-Range: bytes $start-$end/{$stream->getSize()}");
 
         http_response_code(206);

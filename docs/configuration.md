@@ -10,7 +10,7 @@ nav_order: 3
 
 If you do not use Apache, or the Apache `.htaccess` is not enabled, set your web server so that the `static/` folder is the only one accessible from the outside, otherwise even private uploads and logs will be accessible!
 
-If you are using NGINX, you can find an example configuration [`nginx.conf`](https://github.com/SergiX44/XBackBone/blob/master/nginx.conf) in the project repository.
+If you are using NGINX, you can find an example configuration [`nginx.conf`](https://github.com/SergiX44/XBackBone/blob/3.x/nginx.conf) in the project repository. If you copied it before the version 3.8.3, update your configuration: the previous one allowed the PHP files in the `storage/` folder to be executed.
 
 ## Maintenance Mode
 Maintenance mode is automatically enabled during an upgrade using the upgrade manager. You can activate it manually by editing the `config.php`, and adding this line:
