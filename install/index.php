@@ -237,6 +237,11 @@ $app->post('/', function (Request $request, Response $response, \DI\Container $c
     cleanDirectory(__DIR__.'/../resources/cache');
     cleanDirectory(__DIR__.'/../resources/sessions');
 
+    // some servers never check if a file has changed, and would keep running the old version
+    if (function_exists('opcache_reset')) {
+        @opcache_reset();
+    }
+
     removeDirectory(__DIR__.'/../install');
 
     // Installed successfully, destroy the installer session

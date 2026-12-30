@@ -9,6 +9,7 @@ nav_order: 9
 > This is the last release of the legacy 3.x line, and it fixes serious security issues: every installation should be updated.
 
 **After the update:**
+- If you updated from the command line, restart PHP (for example PHP-FPM): some servers keep running the old version until then.
 - If you use NGINX, update your server configuration with the new [`nginx.conf`](https://github.com/SergiX44/XBackBone/blob/3.x/nginx.conf). The previous example allowed the PHP files in the `storage/` folder to be executed.
 - If you use the local storage, look for `.htaccess` files inside the `storage/` folder, and delete them: XBackBone never creates one.
 
