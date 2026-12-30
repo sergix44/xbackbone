@@ -63,7 +63,7 @@ function bootLegacyInstance(): array
     )');
 
     $insertUser = $pdo->prepare('INSERT INTO users (id, email, username, password, user_code, token, active, is_admin, registration_date, max_disk_quota) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-    $insertUser->execute([1, 'admin@old.test', 'OldAdmin', $adminHash, 'aa111', 'token_a', 1, 1, '2020-01-02 03:04:05', -1]);
+    $insertUser->execute([1, 'Admin@Old.test', 'OldAdmin', $adminHash, 'aa111', 'token_a', 1, 1, '2020-01-02 03:04:05', -1]);
     $insertUser->execute([2, 'bob@old.test', 'Bob', password_hash('bob-pw', PASSWORD_DEFAULT), 'bb222', 'token_b', 0, 0, '2021-06-07 08:09:10', 1048576]);
 
     $insertUpload = $pdo->prepare('INSERT INTO uploads (id, user_id, code, filename, storage_path, published, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)');
@@ -122,7 +122,7 @@ test('an imported user signs in with the legacy password, which is then rehashed
     importLegacy($this->legacy)->assertSuccessful();
     $admin = User::where('email', 'admin@old.test')->sole();
 
-    $this->post(route('login.store'), ['email' => 'admin@old.test', 'password' => 'secret-pw'])
+    $this->post(route('login.store'), ['email' => 'Admin@Old.test', 'password' => 'secret-pw'])
         ->assertSessionHasNoErrors();
 
     $this->assertAuthenticatedAs($admin);
@@ -242,5 +242,6 @@ test('it permanently redirects a legacy url to the current resource url', functi
 
     $this->get('/aa111/pub001')->assertRedirect($target)->assertStatus(301);
     $this->get('/aa111/pub001.png')->assertRedirect($target)->assertStatus(301);
+    $this->followingRedirects()->get('/aa111/pub001/raw.png')->assertOk()->assertHeader('Content-Type', 'image/png');
     $this->get('/aa111/unknown-code')->assertNotFound();
 });

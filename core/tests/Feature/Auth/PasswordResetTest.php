@@ -25,6 +25,16 @@ test('reset password link can be requested', function () {
     Notification::assertSentTo($user, ResetPassword::class);
 });
 
+test('capital letters in an email do not matter when requesting a reset link', function () {
+    Notification::fake();
+
+    $user = User::factory()->create(['email' => 'bob@example.com']);
+
+    $this->post('/forgot-password', ['email' => 'Bob@Example.com']);
+
+    Notification::assertSentTo($user, ResetPassword::class);
+});
+
 test('reset password screen can be rendered', function () {
     Notification::fake();
 

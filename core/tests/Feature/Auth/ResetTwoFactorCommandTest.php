@@ -13,9 +13,9 @@ test('it changes nothing without --apply', function () {
 });
 
 test('it turns two-factor login off with --apply', function () {
-    $user = User::factory()->withTwoFactor()->create();
+    $user = User::factory()->withTwoFactor()->create(['email' => 'bob@example.com']);
 
-    $this->artisan('xbackbone:reset-two-factor', ['email' => $user->email, '--apply' => true])->assertSuccessful();
+    $this->artisan('xbackbone:reset-two-factor', ['email' => 'Bob@Example.com', '--apply' => true])->assertSuccessful();
 
     expect($user->refresh())
         ->hasEnabledTwoFactorAuthentication()->toBeFalse()

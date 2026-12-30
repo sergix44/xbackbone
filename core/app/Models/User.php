@@ -4,10 +4,12 @@ namespace XBB\Models;
 
 use Illuminate\Auth\MustVerifyEmail as ImplementMustVerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
@@ -73,6 +75,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function resources(): HasMany
     {
         return $this->hasMany(Resource::class);
+    }
+
+    /**
+     * Stored in lowercase, like Fortify searches it: some databases compare text by case.
+     *
+     * @return Attribute<string, string>
+     */
+    protected function email(): Attribute
+    {
+        return Attribute::set(static fn (string $value): string => Str::lower($value));
     }
 
     public function isDisabled(): bool

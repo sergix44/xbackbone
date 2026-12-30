@@ -152,7 +152,7 @@ it('is idempotent when re-run with the same administrator email', function () {
         'appUrl' => 'https://files.example.com',
         'database' => ['driver' => 'sqlite', 'sqlitePath' => $this->tempDir.'/xbb.db'],
         'storage' => ['driver' => 'local', 'root' => $this->tempDir.'/uploads'],
-        'admin' => ['name' => 'First Admin', 'email' => 'admin@example.com', 'password' => 'password123'],
+        'admin' => ['name' => 'First Admin', 'email' => 'Admin@Example.com', 'password' => 'password123'],
         'queue' => ['sync' => false],
         'import' => null,
     ];

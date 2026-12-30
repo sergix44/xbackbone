@@ -3,6 +3,7 @@
 namespace XBB\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
 use XBB\Models\User;
 
@@ -16,7 +17,7 @@ class ResetTwoFactorCommand extends Command
 
     public function handle(DisableTwoFactorAuthentication $disable): int
     {
-        $email = $this->argument('email');
+        $email = Str::lower($this->argument('email'));
         $user = User::query()->where('email', $email)->first();
 
         if ($user === null) {

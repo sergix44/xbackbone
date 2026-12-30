@@ -5,6 +5,7 @@ namespace XBB\Installer\Actions;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Laravel\Pennant\Feature;
 use Throwable;
 use XBB\Actions\Admin\CreateUser;
@@ -172,7 +173,7 @@ class FinalizeInstallation
     private function createAdmin(array $admin): User
     {
         try {
-            $existing = User::query()->where('email', $admin['email'])->first();
+            $existing = User::query()->where('email', Str::lower($admin['email']))->first();
 
             if ($existing !== null) {
                 return $existing;

@@ -5,6 +5,7 @@ namespace XBB\Livewire\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
 use Laravel\Passkeys\Actions\DeletePasskey;
 use Laravel\Passkeys\Passkey;
 use Livewire\Attributes\Computed;
@@ -91,7 +92,7 @@ class Profile extends Component
     {
         app(UpdateUserProfileInformation::class)->update(
             auth()->user(),
-            ['name' => $this->name, 'email' => $this->email]
+            ['name' => $this->name, 'email' => Str::lower($this->email)]
         );
 
         if ($this->currentPassword) {

@@ -15,6 +15,21 @@ test('an invalid email surfaces a validation error', function () {
         ->assertHasErrors('email');
 });
 
+test('typing the same email with capital letters does not ask to verify it again', function () {
+    $user = User::factory()->create(['email' => 'bob@example.com']);
+
+    $this->actingAs($user);
+
+    Livewire::test(Profile::class)
+        ->set('email', 'Bob@Example.com')
+        ->call('updateProfile')
+        ->assertHasNoErrors();
+
+    expect($user->refresh())
+        ->email->toBe('bob@example.com')
+        ->hasVerifiedEmail()->toBeTrue();
+});
+
 test('a wrong current password surfaces an error keyed to the password field', function () {
     $user = User::factory()->create();
 
