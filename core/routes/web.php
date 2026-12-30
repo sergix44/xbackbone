@@ -7,6 +7,7 @@ use XBB\Http\Controllers\IntegrationController;
 use XBB\Http\Controllers\OembedController;
 use XBB\Http\Controllers\ResourceController;
 use XBB\Http\Middleware\EnsureResourceAccessible;
+use XBB\Http\Middleware\IsolateUploadedContent;
 use XBB\Http\Middleware\ServeSocialEmbed;
 use XBB\Livewire\Admin\Settings;
 use XBB\Livewire\Dashboard;
@@ -54,11 +55,13 @@ Route::get('integrations/screencloud/{user}', [IntegrationController::class, 'sc
 Route::get('oembed', [OembedController::class, 'show'])->name('oembed');
 
 Route::middleware([EnsureResourceAccessible::class, ServeSocialEmbed::class])->group(static function () {
-    Route::get('raw/{resource:code}.{ext}', [ResourceController::class, 'raw'])->name('raw.ext');
-    Route::get('raw/{resource:code}', [ResourceController::class, 'raw'])->name('raw');
-    Route::get('download/{resource:code}.{ext}', [ResourceController::class, 'download'])->name('download.ext');
-    Route::get('download/{resource:code}', [ResourceController::class, 'download'])->name('download');
-    Route::get('thumbnail/{resource:code}', [ResourceController::class, 'thumbnail'])->name('thumbnail');
+    Route::middleware(IsolateUploadedContent::class)->group(static function () {
+        Route::get('raw/{resource:code}.{ext}', [ResourceController::class, 'raw'])->name('raw.ext');
+        Route::get('raw/{resource:code}', [ResourceController::class, 'raw'])->name('raw');
+        Route::get('download/{resource:code}.{ext}', [ResourceController::class, 'download'])->name('download.ext');
+        Route::get('download/{resource:code}', [ResourceController::class, 'download'])->name('download');
+        Route::get('thumbnail/{resource:code}', [ResourceController::class, 'thumbnail'])->name('thumbnail');
+    });
     Route::livewire('{resource:code}.{ext}', Preview::class)->name('preview.ext');
     Route::livewire('{resource:code}', Preview::class)->name('preview');
 });

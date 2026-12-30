@@ -14,11 +14,12 @@ class ServeResourceFile
      * Stream the stored file, or only the part named in the Range header. Browsers
      * ask for parts to seek in a video, and Safari does not play one without them.
      *
-     * @param  array<string, string>  $headers
+     * The type is the one detected at upload: S3 does not know it, and FTP and SFTP
+     * would download the whole file to find out.
      */
-    public function __invoke(Request $request, Resource $resource, array $headers = []): Response|StreamedResponse
+    public function __invoke(Request $request, Resource $resource): Response|StreamedResponse
     {
-        $response = Storage::response($resource->storage_path, $resource->filename, $headers);
+        $response = Storage::response($resource->storage_path, $resource->filename, ['Content-Type' => $resource->mime]);
         $response->headers->set('Accept-Ranges', 'bytes');
 
         $size = (int) $response->headers->get('Content-Length');
