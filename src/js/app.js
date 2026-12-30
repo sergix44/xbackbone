@@ -153,12 +153,13 @@ var app = {
         $themes.unbind('mousedown');
     },
     checkForUpdates: function () {
+        var prerelease = $(this).data('prerelease');
         $('#checkForUpdatesMessage').empty().html('<i class="fas fa-spinner fa-pulse fa-3x"></i>');
         $('#doUpgradeButton').prop('disabled', true);
-        $.get(window.AppConfig.base_url + '/system/checkForUpdates?prerelease=' + $(this).data('prerelease'), function (data) {
+        $.get(window.AppConfig.base_url + '/system/checkForUpdates?prerelease=' + prerelease, function (data) {
             $('#checkForUpdatesMessage').empty().text(data.message);
             if (data.upgrade) {
-                $('#doUpgradeButton').prop('disabled', false);
+                $('#doUpgradeButton').val(prerelease).prop('disabled', false);
             } else {
                 $('#doUpgradeButton').prop('disabled', true);
             }
