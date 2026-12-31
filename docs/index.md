@@ -5,10 +5,6 @@ titleTemplate: Screenshot in, link out
 markdownStyles: false
 ---
 
-<script setup>
-import HomePage from './.vitepress/theme/home/HomePage.vue'
-</script>
-
 <HomePage>
 
 <template #install>
