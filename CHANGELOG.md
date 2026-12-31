@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 The changes of the 3.x versions are in the [changelog of the `3.x` branch](https://github.com/sergix44/XBackBone/blob/3.x/CHANGELOG.md).
 
-## [Unreleased]
+## [4.0.0-RC2] - 2026-12-31
 ### Security
 - API tokens can only do what they were created for: a token that can only upload can no longer delete.
 - The ScreenCloud install link expires after one hour. The links made by 4.0.0-RC1 no longer work; plugins that are already installed do.
