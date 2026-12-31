@@ -3,6 +3,7 @@
 namespace XBB\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use XBB\Actions\Integration\GenerateCliScript;
 use XBB\Actions\Integration\GenerateIshareConfig;
@@ -101,11 +102,14 @@ class IntegrationController extends Controller
     }
 
     /**
-     * Serve the ScreenCloud uploader plugin package. Fetched over a permanent signed
+     * Serve the ScreenCloud uploader plugin package. Fetched over a temporary signed
      * URL (no session) so ScreenCloud can install it directly from the pasted link.
      */
-    public function screenCloud(User $user, GenerateScreenCloudPlugin $generateScreenCloudPlugin): Response
+    public function screenCloud(Request $request, User $user, GenerateScreenCloudPlugin $generateScreenCloudPlugin): Response
     {
+        // Links made by 4.0.0-RC1 never expire, and every download issues a new token.
+        abort_unless($request->has('expires'), 403);
+
         $fileName = str($user->name)->slug().'-screencloud.zip';
 
         return response($generateScreenCloudPlugin($user), 200, [

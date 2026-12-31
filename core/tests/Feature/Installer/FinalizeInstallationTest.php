@@ -1,5 +1,6 @@
 <?php
 
+use Dotenv\Dotenv;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Laravel\Pennant\Feature;
@@ -110,6 +111,55 @@ it('performs a full install with sqlite and local storage', function () {
 
     expect(mb_strlen($alphabet))->toBe(mb_strlen(Sqids::DEFAULT_ALPHABET))
         ->and(str_split($alphabet))->toEqualCanonicalizing(str_split(Sqids::DEFAULT_ALPHABET));
+});
+
+it('keeps the uploads in the chosen folder', function (string $root, string $expected) {
+    $payload = [
+        'appUrl' => 'https://files.example.com',
+        'database' => ['driver' => 'sqlite', 'sqlitePath' => $this->tempDir.'/xbb.db'],
+        'storage' => ['driver' => 'local', 'root' => $this->tempDir.$root],
+        'admin' => ['name' => 'First Admin', 'email' => 'admin@example.com', 'password' => 'password123'],
+        'queue' => ['sync' => false],
+        'import' => null,
+    ];
+
+    app(FinalizeInstallation::class)($payload);
+
+    $env = Dotenv::parse(file_get_contents($this->tempDir.'/.env'));
+
+    expect($env['LOCAL_ROOT'])->toBe($expected === '' ? '' : $this->tempDir.$expected);
+})->with([
+    'custom' => ['/uploads', '/uploads'],
+    // Left out of the env file, so that the instance can be moved to another folder.
+    'default' => ['/storage/app', ''],
+    'default with a trailing slash' => ['/storage/app/', ''],
+]);
+
+it('imports the legacy files into the chosen storage', function () {
+    mkdir($this->tempDir.'/legacy/ab', 0775, true);
+    file_put_contents($this->tempDir.'/legacy/ab/one.txt', 'legacy notes');
+
+    $legacy = new PDO('sqlite:'.$this->tempDir.'/legacy.db');
+    $legacy->exec('CREATE TABLE users (id INTEGER, email TEXT, username TEXT, password TEXT, active INTEGER, is_admin INTEGER, registration_date TEXT, max_disk_quota INTEGER)');
+    $legacy->exec('CREATE TABLE uploads (id INTEGER, user_id INTEGER, code TEXT, filename TEXT, storage_path TEXT, published INTEGER, timestamp TEXT)');
+    $legacy->exec("INSERT INTO uploads VALUES (1, NULL, 'one', 'one.txt', 'ab/one.txt', 1, '2020-01-02 03:04:05')");
+
+    app(FinalizeInstallation::class)([
+        'appUrl' => 'https://files.example.com',
+        'database' => ['driver' => 'sqlite', 'sqlitePath' => $this->tempDir.'/xbb.db'],
+        'storage' => ['driver' => 'local', 'root' => $this->tempDir.'/uploads'],
+        'admin' => ['name' => 'First Admin', 'email' => 'admin@example.com', 'password' => 'password123'],
+        'queue' => ['sync' => false],
+        'import' => [
+            'driver' => 'sqlite',
+            'file' => $this->tempDir.'/legacy.db',
+            'storagePath' => $this->tempDir.'/legacy',
+            'orphans' => 'admin',
+            'withPreviews' => false,
+        ],
+    ]);
+
+    expect($this->tempDir.'/uploads/'.sha1('legacy notes'))->toBeFile();
 });
 
 it('locks the id-alphabet on the first install and never changes it on re-run', function () {

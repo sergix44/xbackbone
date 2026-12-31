@@ -113,6 +113,37 @@ describe('installer step validation', function () {
             ->assertSet('step', 2);
     });
 
+    it('shows background commands that point to the deployed instance, not to the core package', function () {
+        config(['app.root' => '/var/www/xbackbone']);
+        app()->useStoragePath('/var/www/xbackbone/storage');
+
+        $installer = Livewire::test(Installer::class)->instance();
+
+        expect($installer->queueWorkerCommand)->toStartWith('php /var/www/xbackbone/xbb queue:work ')
+            ->and($installer->schedulerCronLine)->toContain('cd /var/www/xbackbone && php xbb schedule:run')
+            ->and($installer->systemdUnit)
+            ->toContain("WorkingDirectory=/var/www/xbackbone\n")
+            ->toContain('ExecStart=php /var/www/xbackbone/xbb queue:work ')
+            ->and($installer->supervisorConfig)
+            ->toContain('command=php /var/www/xbackbone/xbb queue:work ')
+            ->toContain('stdout_logfile=/var/www/xbackbone/storage/logs/worker.log');
+    });
+
+    it('requires an absolute root path for the local storage driver', function (string $path, bool $isValid) {
+        $installer = Livewire::test(Installer::class)
+            ->set('step', 3)
+            ->set('storageDriver', 'local')
+            ->set('localRoot', $path)
+            ->call('nextStep');
+
+        $isValid ? $installer->assertHasNoErrors() : $installer->assertHasErrors(['localRoot' => 'regex']);
+    })->with([
+        'unix' => ['/mnt/uploads', true],
+        'windows' => ['D:\\uploads', true],
+        'relative' => ['uploads', false],
+        'parent' => ['../uploads', false],
+    ]);
+
     it('requires a root path for the local storage driver', function () {
         Livewire::test(Installer::class)
             ->set('step', 3)

@@ -29,7 +29,7 @@
                     'description' => 'Open-source screen capture and file sharing app available across every desktop platform.',
                     'action' => 'Copy install link',
                     'link' => 'https://screencloud.net',
-                    'copy' => \Illuminate\Support\Facades\URL::signedRoute('integrations.screencloud', ['user' => auth()->id()]),
+                    'copy' => \Illuminate\Support\Facades\URL::temporarySignedRoute('integrations.screencloud', now()->addHour(), ['user' => auth()->id()]),
                 ],
                 [
                     'name' => 'ishare',
@@ -139,7 +139,7 @@
                                             <x-button :label="$integration['action']" icon="o-clipboard-document" class="btn-primary btn-block"
                                                       x-on:click="navigator.clipboard.writeText(link); copied = true; setTimeout(() => copied = false, 2000)"/>
                                             <p class="mt-1.5 text-center text-xs text-success" x-show="copied" x-cloak>
-                                                Link copied — paste it into ScreenCloud
+                                                Link copied. Paste it into ScreenCloud within an hour.
                                             </p>
                                         </div>
                                     @elseif(! empty($integration['route']))

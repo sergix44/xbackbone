@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Js;
 use XBB\Models\User;
 
 test('integrations page renders all available integrations', function () {
@@ -333,10 +334,35 @@ test('ScreenCloud plugin requires a valid signature', function () {
         ->assertForbidden();
 });
 
+test('the ScreenCloud install link stops working after an hour', function () {
+    $this->freezeTime();
+
+    $user = User::factory()->create();
+    $link = URL::temporarySignedRoute('integrations.screencloud', now()->addHour(), ['user' => $user->id]);
+
+    $this->actingAs($user)
+        ->get(route('integrations'))
+        ->assertSee(Js::from($link)->toHtml(), escape: false);
+
+    $this->travel(59)->minutes();
+    $this->get($link)->assertOk();
+
+    $this->travel(2)->minutes();
+    $this->get($link)->assertForbidden();
+});
+
+test('refuses the ScreenCloud links that never expire', function () {
+    $user = User::factory()->create();
+
+    $this->get(URL::signedRoute('integrations.screencloud', ['user' => $user->id]))->assertForbidden();
+
+    expect($user->tokens()->count())->toBe(0);
+});
+
 test('serves a working ScreenCloud plugin over a signed url', function () {
     $user = User::factory()->create(['name' => 'Jane Doe']);
 
-    $content = $this->get(URL::signedRoute('integrations.screencloud', ['user' => $user->id]))
+    $content = $this->get(URL::temporarySignedRoute('integrations.screencloud', now()->addHour(), ['user' => $user->id]))
         ->assertOk()
         ->assertDownload('jane-doe-screencloud.zip')
         ->getContent();
@@ -375,7 +401,7 @@ test('derives the ScreenCloud plugin name and class from the instance app name',
 
     $user = User::factory()->create();
 
-    $content = $this->get(URL::signedRoute('integrations.screencloud', ['user' => $user->id]))
+    $content = $this->get(URL::temporarySignedRoute('integrations.screencloud', now()->addHour(), ['user' => $user->id]))
         ->assertOk()
         ->getContent();
 
@@ -401,7 +427,7 @@ test('derives the ScreenCloud plugin name and class from the instance app name',
 test('issues a ScreenCloud token when the plugin is fetched', function () {
     $user = User::factory()->create();
 
-    $this->get(URL::signedRoute('integrations.screencloud', ['user' => $user->id]))->assertOk();
+    $this->get(URL::temporarySignedRoute('integrations.screencloud', now()->addHour(), ['user' => $user->id]))->assertOk();
 
     $token = $user->tokens()->where('name', 'like', 'ScreenCloud-%')->first();
     expect($token)->not->toBeNull();

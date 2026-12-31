@@ -129,10 +129,7 @@ enum ResourceType: string
 
     public static function fromValue(string $value): self
     {
-        return match (true) {
-            Str::startsWith($value, 'http') => self::LINK,
-            default => self::FILE,
-        };
+        return Str::isUrl($value, ['http', 'https']) ? self::LINK : self::TEXT;
     }
 
     /**

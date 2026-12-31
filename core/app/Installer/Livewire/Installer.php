@@ -111,7 +111,7 @@ class Installer extends Component
     public function mount(): void
     {
         $this->appUrl = request()->getSchemeAndHttpHost() ?: (string) config('app.url');
-        $this->dbSqlitePath = rtrim((string) config('app.root', base_path()), '/').'/xbb.db';
+        $this->dbSqlitePath = config('app.root').'/xbb.db';
         $this->localRoot = storage_path('app');
     }
 
@@ -223,7 +223,7 @@ class Installer extends Component
             'Group=www-data',
             'Restart=always',
             'RestartSec=5',
-            'WorkingDirectory='.base_path(),
+            'WorkingDirectory='.config('app.root'),
             'ExecStart='.$this->workerCommand(),
             '',
             '[Install]',
@@ -248,7 +248,7 @@ class Installer extends Component
             'user=www-data',
             'numprocs=1',
             'redirect_stderr=true',
-            'stdout_logfile='.base_path('storage/logs/worker.log'),
+            'stdout_logfile='.storage_path('logs/worker.log'),
             'stopwaitsecs=3600',
         ]);
     }
@@ -259,12 +259,12 @@ class Installer extends Component
     #[Computed]
     public function schedulerCronLine(): string
     {
-        return sprintf('* * * * * cd %s && php xbb schedule:run >> /dev/null 2>&1', base_path());
+        return sprintf('* * * * * cd %s && php xbb schedule:run >> /dev/null 2>&1', config('app.root'));
     }
 
     private function workerCommand(): string
     {
-        return sprintf('php %s queue:work --queue=default --sleep=3 --tries=2 --max-time=3600', base_path('xbb'));
+        return sprintf('php %s queue:work --queue=default --sleep=3 --tries=2 --max-time=3600', config('app.root').'/xbb');
     }
 
     public function nextStep(): void
@@ -382,7 +382,7 @@ class Installer extends Component
         $rules = $this->rulesForStep($step);
 
         if ($rules !== []) {
-            $this->validate($rules);
+            $this->validate($rules, ['localRoot.regex' => __('Enter an absolute path.')]);
         }
     }
 
@@ -431,7 +431,8 @@ class Installer extends Component
                 ],
                 default => [
                     'storageDriver' => ['required', Rule::in(['local', 's3', 'ftp', 'sftp'])],
-                    'localRoot' => ['required', 'string'],
+                    // A relative path would mean a different folder for the web server and for the worker.
+                    'localRoot' => ['required', 'string', 'regex:~^(/|[a-z]:[/\\\\])~i'],
                 ],
             },
             4 => [
