@@ -25,6 +25,8 @@ test('admins can render the user management list', function () {
 });
 
 test('the list renders labelled action buttons and a date tooltip', function () {
+    $this->freezeTime();
+
     $admin = User::factory()->admin()->create();
     $user = User::factory()->create(['name' => 'Joined Jane']);
 
