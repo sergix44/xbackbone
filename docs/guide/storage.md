@@ -9,7 +9,7 @@ files on the local disk or push them to a remote service. Four backends are supp
 - **SFTP**
 
 The active backend is selected with `FILESYSTEM_DISK` in your `.env`, and the
-[web installer](/guide/installation#_4-run-the-guided-installer) can configure it for you during
+[web installer](/guide/installation#run-the-installer) can configure it for you during
 setup.
 
 ::: info Content-addressed
@@ -25,8 +25,15 @@ The default. No extra configuration is required:
 FILESYSTEM_DISK=local
 ```
 
-Files live under the application's storage path. Ensure the directory is writable by the web
-server user and **not** directly served by your web server.
+Files live in `storage/app`. To keep them in another folder, choose it in the web installer or set its
+absolute path:
+
+```dotenv
+LOCAL_ROOT=/mnt/uploads
+```
+
+Make sure the web server user can write to the folder, and that your web server does **not** serve it
+directly.
 
 ## Amazon S3 (and compatible)
 
@@ -60,64 +67,56 @@ errors, that is the first thing to flip.
 
 ## FTP
 
-FTP is configured as a Flysystem disk in `config/filesystems.php`:
-
-```php
-'ftp' => [
-    'driver' => 'ftp',
-    'host' => env('FTP_HOST'),
-    'username' => env('FTP_USERNAME'),
-    'password' => env('FTP_PASSWORD'),
-
-    // Optional
-    'port' => env('FTP_PORT', 21),
-    'root' => env('FTP_ROOT', ''),
-    'passive' => true,
-    'ssl' => true,
-    'timeout' => 30,
-],
-```
-
-Then point the app at it:
-
 ```dotenv
 FILESYSTEM_DISK=ftp
+
+FTP_HOST=ftp.example.com
+FTP_USERNAME=xbackbone
+FTP_PASSWORD=secret
 ```
+
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `FTP_PORT` | `21` | Port of the server. |
+| `FTP_ROOT` | | Folder to store the files in. |
+| `FTP_SSL` | `false` | Set to `true` to encrypt the connection (FTPS). |
+| `FTP_PASSIVE` | `true` | Passive mode. |
+| `FTP_TIMEOUT` | `30` | Timeout, in seconds. |
 
 ## SFTP
 
-SFTP supports both password and private-key authentication:
-
-```php
-'sftp' => [
-    'driver' => 'sftp',
-    'host' => env('SFTP_HOST'),
-    'username' => env('SFTP_USERNAME'),
-
-    // Password authentication...
-    'password' => env('SFTP_PASSWORD'),
-
-    // ...or key-based authentication
-    // 'privateKey' => env('SFTP_PRIVATE_KEY'),
-    // 'passphrase' => env('SFTP_PASSPHRASE'),
-
-    'port' => env('SFTP_PORT', 22),
-    'root' => env('SFTP_ROOT', ''),
-],
-```
-
 ```dotenv
 FILESYSTEM_DISK=sftp
+
+SFTP_HOST=sftp.example.com
+SFTP_USERNAME=xbackbone
+SFTP_PASSWORD=secret
 ```
+
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `SFTP_PRIVATE_KEY` | | Path of a private key, to sign in with it instead of a password. |
+| `SFTP_PASSPHRASE` | | Passphrase of the private key. |
+| `SFTP_PORT` | `22` | Port of the server. |
+| `SFTP_ROOT` | | Folder to store the files in. |
+| `SFTP_TIMEOUT` | `30` | Timeout, in seconds. |
+
+The web installer only asks for a password. To use a private key, add it to `.env` afterwards.
 
 ## Switching backends
 
-Because resources reference their files by fingerprint, you can change `FILESYSTEM_DISK` at any
-time for **new** uploads. Existing files are not migrated automatically — copy them to the new
-backend first if you need previously uploaded resources to remain available.
+Files are not moved for you. To change backend on an instance that is already in use:
 
-After changing storage settings on a production instance, refresh the cached configuration:
+1. Copy every file from the old backend to the root of the new one, keeping the same names.
+2. Change `FILESYSTEM_DISK` and its settings in `.env`.
+3. Refresh the cached configuration and restart the queue workers:
 
-```bash
-php xbb optimize
-```
+   ```bash
+   php xbb optimize
+   php xbb queue:restart
+   ```
+
+::: warning Copy the files first
+XBackBone doesn't store a file it already knows. If the old files are missing from the new backend, their
+links stop working, and so do new uploads of the same files.
+:::

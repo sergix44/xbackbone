@@ -12,22 +12,18 @@ XBackBone is configured at two levels:
 ### Application
 
 ```dotenv
-APP_ENV=production
-APP_DEBUG=false
+APP_NAME=XBackBone
 APP_URL=https://files.example.com
-
-APP_LOCALE=en
-APP_FALLBACK_LOCALE=en
 APP_TIMEZONE=UTC
 ```
 
 | Variable | Description |
 | -------- | ----------- |
-| `APP_URL` | Public base URL. Used to build share links — set it correctly. |
-| `APP_ENV` | Use `production` for live instances. |
-| `APP_DEBUG` | **Must** be `false` in production. |
-| `APP_LOCALE` | Default UI language. |
-| `APP_TIMEZONE` | Server timezone for timestamps. |
+| `APP_NAME` | Name of your instance, shown in the page titles, link previews and client setups. |
+| `APP_URL` | Public base URL. Used to build share links, so set it correctly. |
+| `APP_TIMEZONE` | Timezone of the dates. |
+| `APP_ENV` | Defaults to `production`. Leave it unset. |
+| `APP_DEBUG` | Defaults to `false`. Never turn it on in production: error pages would show your settings to visitors. |
 
 ::: warning Keep `APP_KEY` with your backups
 `APP_KEY` is generated when you create the project, and it encrypts the
@@ -51,7 +47,7 @@ DB_PASSWORD=secret
 ```
 
 ::: tip
-The [web installer](/guide/installation#_4-run-the-guided-installer) writes these values for you
+The [web installer](/guide/installation#run-the-installer) writes these values for you
 and runs the migrations automatically.
 :::
 
@@ -88,13 +84,15 @@ REDIS_PASSWORD=null
 ```
 
 ::: warning
-`QUEUE_CONNECTION` drives media-preview generation. Whichever driver you choose, make sure a
-[queue worker](/guide/installation#_5-background-processing) is running.
+`QUEUE_CONNECTION` drives media-preview generation. With any value other than `sync`, make sure a
+[queue worker](/guide/installation#background-processing) is running.
 :::
 
 ### Mail
 
-Email is used for verification and password resets. Configure an SMTP transport in production:
+Email is used to confirm new accounts and reset passwords. By default messages are only written to the
+log, so configure an SMTP server. Do it before you allow sign-ups: new users can't use their account until
+they confirm their address.
 
 ```dotenv
 MAIL_MAILER=smtp
@@ -102,10 +100,26 @@ MAIL_HOST=smtp.example.com
 MAIL_PORT=587
 MAIL_USERNAME=postmaster@example.com
 MAIL_PASSWORD=secret
-MAIL_ENCRYPTION=tls
 MAIL_FROM_ADDRESS="files@example.com"
 MAIL_FROM_NAME="XBackBone"
 ```
+
+The connection is encrypted from the start on port 465. On other ports it is encrypted when the server
+supports it.
+
+### Previews
+
+These are optional, and the defaults suit most instances:
+
+| Variable | Default | Description |
+| -------- | ------- | ----------- |
+| `PREVIEWS_MAX_DIMENSION` | `600` | Longest side of a preview, in pixels. |
+| `PREVIEWS_QUALITY` | `80` | WebP quality, from 0 to 100. |
+| `PREVIEWS_RASTER_SIZE_THRESHOLD` | `524288` | Images up to this size, in bytes, are shown as they are, without a preview. |
+| `PREVIEWS_DENSITY` | `150` | Resolution used to draw PDF and SVG previews, in DPI. |
+| `PREVIEWS_FRAME_SECONDS` | `1.0` | Second of the video used as its preview. |
+| `FFMPEG_PATH`, `FFPROBE_PATH` | `ffmpeg`, `ffprobe` | Set them if the programs are not in the `PATH`. |
+| `FFMPEG_TIMEOUT` | `120` | Longest time ffmpeg can take, in seconds. |
 
 ### Activity log
 
@@ -120,8 +134,12 @@ ACTIVITYLOG_ENABLED=true
 | -------- | ----------- |
 | `ACTIVITYLOG_ENABLED` | Set to `false` to stop recording activity entirely. |
 
-Entries older than a year are pruned when you run `php xbb activitylog:clean` (schedule it if you
-want automatic housekeeping).
+Entries are kept until you delete them. To remove the ones older than a year every night, add this to
+your crontab:
+
+```txt
+0 3 * * * cd /var/www/xbackbone && php xbb activitylog:clean --force >> /dev/null 2>&1
+```
 
 ### Updates
 
@@ -134,21 +152,24 @@ XBB_COMPOSER_BINARY=/usr/local/bin/composer
 
 ## Runtime settings
 
-The admin **Settings** page controls behaviour you can change live, including:
+Administrators can change these live from the **Settings** page.
 
-- **Sign-ups** — allow or block public registration.
-- **Default theme** — the daisyUI theme new visitors get.
-- **Remote images in rendered Markdown** — load them from the sites that host them, or show links
+Under **General Settings**:
+
+- **Enable user sign up**: let visitors create an account. Off by default.
+- **Default theme**: for guests, and for users who haven't chosen their own in their profile.
+- **Load remote images in rendered Markdown**: load them from the sites that host them, or show links
   instead. Uploaded images are not affected.
-- **Largest Markdown file to render** — larger files only show their source. The default is 128 KB.
-- **User management** — roles, per-user disk quotas and usage statistics.
-- **Activity** — a searchable, category-filterable feed of instance-wide activity. Each user also
-  sees their own activity under their profile.
-- **Updates** — check for new releases and upgrade the instance from the browser. See
-  [Upgrading](/guide/upgrading#from-the-admin-area).
+- **Largest Markdown file to render**: larger files only show their source. The default is 128 KB.
+- **Make API documentation public**: let anyone open `/docs/api`. By default only signed-in users can.
 
-Some of these are evaluated per user as well as globally — for example a user can pick their own
-theme, falling back to the global default when they haven't.
+The other sections:
+
+- **User Management**: create, edit and disable users, and set their role and disk quota.
+- **Statistics**: files, storage, views and downloads of the whole instance.
+- **Activity Log**: a searchable feed of what happened on the instance. Users see their own activity in
+  their profile.
+- **Updates**: check for new releases and [upgrade from the browser](/guide/upgrading#from-the-admin-area).
 
 ## Two-factor login
 
@@ -165,7 +186,7 @@ tokens used by upload clients keep working as before.
 ### When someone is locked out
 
 If a user has lost both their phone and their recovery codes, an administrator can click **Reset
-two-factor** next to them in **Settings → Users**. The user then signs in with only their password
+two-factor** next to them in **Settings → User Management**. The user then signs in with only their password
 and can set it up again.
 
 If the only administrator is locked out, use the command line on the server:
@@ -179,10 +200,11 @@ The first command only shows what would happen. `--apply` makes the change.
 
 ## Applying changes
 
-After editing `.env` on a production instance, refresh the cached configuration:
+After editing `.env`, refresh the cached configuration and restart the queue workers:
 
 ```bash
 php xbb optimize
+php xbb queue:restart
 ```
 
-Runtime settings changed from the admin area take effect immediately — no command needed.
+Runtime settings changed from the admin area take effect immediately.

@@ -1,15 +1,15 @@
 # CLI
 
-<Badge type="tip" text="Linux" /> <Badge type="tip" text="macOS" /> <Badge type="tip" text="Available" />
+<Badge type="tip" text="Linux" /> <Badge type="tip" text="macOS" />
 
 A portable shell uploader that hooks straight into your terminal, so you can share any file — or a
 screenshot, or piped output — without leaving the command line. You download it from the
-**Integrations** area pre-filled with your instance URL and a personal upload token.
+**Integrations** page pre-filled with your instance URL and a personal upload token.
 
 ## Set up
 
 1. Sign in to your XBackBone instance.
-2. Open **Integrations** from your profile menu.
+2. Open **Integrations** from the top menu.
 3. On the **CLI** card, click **Download script** to get your personal `xbb`.
 4. Make it executable and put it on your `PATH`:
 
@@ -22,8 +22,13 @@ mv xbb ~/.local/bin/   # ~/.local/bin should be on your PATH
 That's it — `xbb some-file.png` uploads and prints the link.
 
 The only hard requirement is [`curl`](https://curl.se/). [`jq`](https://jqlang.github.io/jq/) is
-used when present for robust JSON parsing (a plain fallback is used otherwise), and the clipboard,
-notification and screenshot helpers below are auto-detected and quietly skipped when unavailable.
+used when present to read the responses, and the clipboard and notification helpers below are skipped when
+unavailable. Screenshots on Linux need one of the tools listed below.
+
+::: info Two commands named `xbb`
+This script runs on your computer. On the server, `php xbb` is the XBackBone console, which is a
+different program.
+:::
 
 ## Usage
 
@@ -92,10 +97,13 @@ These are detected automatically; install whichever you use.
   [Configuration](#configuration)).
 - **Uploads fail with an auth error (exit 4).** The token was revoked or is stale — download a fresh
   script from **Integrations**.
+- **A new script still uses the old token.** The config file wins over the values in the script, and the
+  [KDE](/clients/spectacle) and [macOS](/clients/macos) installers create one. Update or delete
+  `~/.config/xbackbone/config`.
 - **Links point to the wrong host.** Re-download the script after changing your instance's
   `APP_URL`; the URL is baked in at generation time.
 
 ## See also
 
 - [REST API](/clients/api) — the endpoint this script uploads to, for use from any tool.
-- [ShareX](/clients/sharex) — first-class capture integration for Windows.
+- [ShareX](/clients/sharex) — screen capture for Windows.
