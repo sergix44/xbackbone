@@ -1,206 +1,116 @@
 /**
- * XBackBone brand theming for the VitePress default theme.
- * Colors are derived from the logo: blue (primary), with red/green/yellow
- * accents reused in the home hero gradient.
+ * XBackBone brand theme on top of the VitePress default theme.
+ * The four accent colors and the ink are sampled from public/logo-text.png.
  */
 
 :root {
-  --vp-c-brand-1: #1f6fe8;
-  --vp-c-brand-2: #2f7df1;
-  --vp-c-brand-3: #4f93f4;
-  --vp-c-brand-soft: rgba(47, 125, 241, 0.14);
+  --xbb-red: #f9241d;
+  --xbb-blue: #317bfb;
+  --xbb-green: #02ad22;
+  --xbb-yellow: #fdbf00;
+  --xbb-ink: #2b2a29;
 
-  /* Height reserved for the early-access banner injected in `layout-top`. */
+  --xbb-font-display: 'M PLUS Rounded 1c', ui-rounded, system-ui, sans-serif;
+
+  --vp-font-family-base:
+    'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Noto Color Emoji';
+  --vp-font-family-mono:
+    'Atkinson Hyperlegible Mono Variable', ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --vp-c-brand-1: #1c5fe0;
+  --vp-c-brand-2: #1b63e0;
+  --vp-c-brand-3: #1c5fe0;
+  --vp-c-brand-soft: rgba(49, 123, 251, 0.12);
+
+  --vp-c-bg-alt: #f1f5fc;
+  --vp-c-bg-soft: #f1f5fc;
+  --vp-c-divider: #dbe3f1;
+  --vp-c-gutter: #dbe3f1;
+  --vp-c-border: #b9c5db;
+
+  --vp-c-text-1: var(--xbb-ink);
+  --vp-c-text-2: #5d5b59;
+
+  --vp-button-brand-hover-bg: #1346b0;
+  --vp-button-brand-active-bg: #0f3a94;
+
+  /* Height of the release banner injected in `layout-top`. */
   --vp-layout-top-height: 40px;
+}
+
+.dark {
+  --vp-c-brand-1: #8ab4ff;
+  --vp-c-brand-2: #a9c8ff;
+  --vp-c-brand-3: #1c5fe0;
+  --vp-c-brand-soft: rgba(49, 123, 251, 0.2);
+
+  --vp-c-bg: #10182e;
+  --vp-c-bg-alt: #0b1224;
+  --vp-c-bg-elv: #1a2542;
+  --vp-c-bg-soft: #1a2542;
+  --vp-c-divider: #263353;
+  --vp-c-gutter: #060a17;
+  --vp-c-border: #3b4a70;
+
+  --vp-c-text-1: #e9eefa;
+  --vp-c-text-2: #a5b1cc;
+  --vp-c-text-3: #7b8cb0;
 }
 
 /* The banner wraps to two lines on narrow viewports. */
 @media (max-width: 640px) {
   :root {
-    --vp-layout-top-height: 64px;
+    --vp-layout-top-height: 60px;
   }
 }
 
-.dark {
-  --vp-c-brand-1: #6aa6f8;
-  --vp-c-brand-2: #4f93f4;
-  --vp-c-brand-3: #2f7df1;
-  --vp-c-brand-soft: rgba(47, 125, 241, 0.18);
+:focus-visible {
+  outline: 3px solid var(--xbb-blue);
+  outline-offset: 3px;
 }
 
-/* Home hero: multicolor brand gradient on the title, glow behind the logo. */
-:root {
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: -webkit-linear-gradient(
-    120deg,
-    #ea4335 0%,
-    #2f7df1 38%,
-    #1aa260 70%,
-    #f4b400 100%
-  );
-
-  --vp-home-hero-image-background-image: linear-gradient(
-    -45deg,
-    rgba(47, 125, 241, 0.6) 30%,
-    rgba(26, 162, 96, 0.6) 70%
-  );
-  --vp-home-hero-image-filter: blur(48px);
+/* The site title repeats the heavy / light / heavy rhythm of the wordmark. */
+.VPNavBarTitle .title {
+  font-family: var(--xbb-font-display);
+  font-size: 18px;
+  font-weight: 300;
 }
 
-@media (min-width: 640px) {
-  :root {
-    --vp-home-hero-image-filter: blur(56px);
-  }
+.VPNavBarTitle .title b {
+  font-weight: 800;
 }
 
-@media (min-width: 960px) {
-  :root {
-    --vp-home-hero-image-filter: blur(68px);
-  }
+.vp-doc :is(h1, h2, h3, h4) {
+  font-family: var(--xbb-font-display);
+  font-weight: 800;
+  letter-spacing: -0.015em;
 }
 
-/* Slightly softer, larger hero logo. */
-.VPHero .image-bg {
-  opacity: 0.65;
+.vp-doc h1 {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  line-height: 1.15;
 }
 
-/* ------------------------------------------------------------------ *
- * Home page animations (on-brand, CSS-only).                         *
- * Honors prefers-reduced-motion — see the opt-out at the end.        *
- * ------------------------------------------------------------------ */
-
-@keyframes xbb-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.vp-doc h2 {
+  font-size: 1.6rem;
+  line-height: 1.25;
 }
 
-/* Used only on the hero logo, which the theme centers with
-   translate(-50%, -50%) — keep that offset so it stays centered. */
-@keyframes xbb-pop-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
+.vp-doc :is(p, li) {
+  line-height: 1.7;
 }
 
-/* Slowly rotating, breathing glow behind the logo — echoes the
-   multicolor "fan" of the brand mark. Keeps the bg blob centered. */
-@keyframes xbb-glow {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg) scale(1);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate(-50%, -50%) rotate(180deg) scale(1.18);
-    opacity: 0.75;
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg) scale(1);
-    opacity: 0.55;
-  }
+.vp-doc div[class*='language-'] {
+  border: 1px solid var(--vp-c-divider);
 }
 
-/* Staggered hero entrance. */
-.VPHero .name,
-.VPHero .text {
-  animation: xbb-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+.VPSidebarItem.level-0 > .item > .text {
+  font-family: var(--xbb-font-display);
+  font-weight: 800;
 }
 
-.VPHero .tagline {
-  animation: xbb-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
-}
-
-.VPHero .actions {
-  animation: xbb-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
-}
-
-/* Logo: a single, subtle pop-in on load — no looping motion. */
-.VPHero .image-src {
-  animation: xbb-pop-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-}
-
-.VPHero .image-bg {
-  animation: xbb-glow 16s linear infinite;
-}
-
-/* Feature cards: staggered fade-up on load + a lift on hover. */
-.VPFeatures .item {
-  animation: xbb-fade-up 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.VPFeatures .item:nth-child(1) { animation-delay: 0.05s; }
-.VPFeatures .item:nth-child(2) { animation-delay: 0.11s; }
-.VPFeatures .item:nth-child(3) { animation-delay: 0.17s; }
-.VPFeatures .item:nth-child(4) { animation-delay: 0.23s; }
-.VPFeatures .item:nth-child(5) { animation-delay: 0.29s; }
-.VPFeatures .item:nth-child(6) { animation-delay: 0.35s; }
-.VPFeatures .item:nth-child(7) { animation-delay: 0.41s; }
-.VPFeatures .item:nth-child(8) { animation-delay: 0.47s; }
-.VPFeatures .item:nth-child(n + 9) { animation-delay: 0.53s; }
-
-.VPFeatures .VPFeature {
-  transition:
-    border-color 0.25s ease,
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.25s ease;
-}
-
-.VPFeatures .VPFeature:hover {
-  transform: translateY(-4px);
-  border-color: var(--vp-c-brand-2);
-  box-shadow: 0 12px 28px -12px var(--vp-c-brand-soft);
-}
-
-.VPFeatures .VPFeature .icon {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.VPFeatures .VPFeature:hover .icon {
-  transform: scale(1.12) rotate(-4deg);
-}
-
-/* Hero buttons: subtle lift. */
-.VPHero .actions .VPButton {
-  transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease;
-}
-
-.VPHero .actions .VPButton:hover {
-  transform: translateY(-2px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .VPHero .name,
-  .VPHero .text,
-  .VPHero .tagline,
-  .VPHero .actions,
-  .VPHero .image-src,
-  .VPHero .image-bg,
-  .VPFeatures .item {
-    animation: none !important;
-  }
-
-  .VPFeatures .VPFeature,
-  .VPFeatures .VPFeature .icon,
-  .VPHero .actions .VPButton {
-    transition: none !important;
-  }
-
-  .VPFeatures .VPFeature:hover,
-  .VPHero .actions .VPButton:hover {
-    transform: none;
-  }
+/* The home page ends with a full-bleed section that touches the footer. */
+.Layout .VPHome {
+  margin-bottom: 0;
 }
