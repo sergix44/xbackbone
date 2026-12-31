@@ -94,6 +94,8 @@ final class StorageConfig
             ],
             default => [
                 'FILESYSTEM_DISK' => 'local',
+                // Empty for the default folder, so that the instance can be moved.
+                'LOCAL_ROOT' => rtrim((string) $payload['root'], '/') === storage_path('app') ? '' : (string) $payload['root'],
             ],
         };
     }

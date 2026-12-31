@@ -48,6 +48,8 @@ class FinalizeInstallation
             ...StorageConfig::env($payload['storage']),
         ]);
 
+        $this->useStorage($payload['storage']);
+
         // 3. Migrate against the freshly configured connection, then persist
         //    every feature default so the Sqids alphabet is fixed from now on.
         $this->migrate();
@@ -139,6 +141,19 @@ class FinalizeInstallation
         } catch (Throwable $e) {
             throw InstallationException::atStep(2, __('Could not connect to the database: :error', ['error' => $e->getMessage()]), $e);
         }
+    }
+
+    /**
+     * The new env only applies from the next request, but the import stores files in this one.
+     *
+     * @param  array<string, mixed>  $storage
+     */
+    private function useStorage(array $storage): void
+    {
+        config([
+            'filesystems.disks.install' => StorageConfig::disk($storage),
+            'filesystems.default' => 'install',
+        ]);
     }
 
     private function migrate(): void
