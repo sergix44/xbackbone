@@ -1,16 +1,15 @@
 # Xerahs
 
-<Badge type="tip" text="Windows" /> <Badge type="tip" text="macOS" /> <Badge type="tip" text="Linux" /> <Badge type="tip" text="Available" />
+<Badge type="tip" text="Windows" /> <Badge type="tip" text="macOS" /> <Badge type="tip" text="Linux" />
 
-[Xerahs](https://xerahs.com) is the most advanced screen capture tool for Windows, macOS, and
-Linux — ShareX reimagined with modern UI technologies, built from the ground up for cross-platform
-performance. Because it is **ShareX-compatible**, XBackBone configures it with the exact same
-custom-uploader file: one download and you are sharing straight to your instance.
+[Xerahs](https://xerahs.com) is a screen capture tool for Windows, macOS and Linux. It reads the same
+custom uploader files as [ShareX](/clients/sharex), so one download configures it to upload straight to
+your instance.
 
 ## Set up
 
 1. Sign in to your XBackBone instance.
-2. Open **Integrations** from your profile menu.
+2. Open **Integrations** from the top menu.
 3. On the **Xerahs** card, click **Download config** to get your personal `.sxcu` custom-uploader
    file.
 4. Import the `.sxcu` into Xerahs — it reads ShareX custom-uploader files — then select XBackBone as

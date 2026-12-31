@@ -1,9 +1,9 @@
 # macOS Share sheet
 
-<Badge type="tip" text="macOS" /> <Badge type="tip" text="Available" />
+<Badge type="tip" text="macOS" />
 
 XBackBone integrates with the macOS **Share sheet** through a
-[Shortcut](https://support.apple.com/guide/shortcuts-mac/welcome/mac) (Comandi Rapidi). Once
+[Shortcut](https://support.apple.com/guide/shortcuts-mac/welcome/mac). Once
 installed, an **Upload to XBackBone** entry appears in:
 
 - the **Share** menu across Finder and most apps (the button with the arrow-in-a-box icon);

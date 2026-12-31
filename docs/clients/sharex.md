@@ -1,15 +1,15 @@
 # ShareX
 
-<Badge type="tip" text="Windows" /> <Badge type="tip" text="Available" />
+<Badge type="tip" text="Windows" />
 
 [ShareX](https://getsharex.com/) is a free, open-source screen capture, file sharing and
-productivity tool for Windows. XBackBone has **first-class support** for it: one downloaded file
+productivity tool for Windows. One downloaded file
 configures ShareX to upload straight to your instance.
 
 ## Set up
 
 1. Sign in to your XBackBone instance.
-2. Open **Integrations** from your profile menu.
+2. Open **Integrations** from the top menu.
 3. On the **ShareX** card, click **Download config** to get your personal `.sxcu`
    custom-uploader file.
 4. **Double-click** the downloaded `.sxcu` file to import it — or, in ShareX, go to

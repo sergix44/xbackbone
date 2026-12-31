@@ -1,6 +1,6 @@
 # ScreenCloud
 
-<Badge type="tip" text="Windows" /> <Badge type="tip" text="macOS" /> <Badge type="tip" text="Linux" /> <Badge type="tip" text="Available" />
+<Badge type="tip" text="Windows" /> <Badge type="tip" text="macOS" /> <Badge type="tip" text="Linux" />
 
 [ScreenCloud](https://screencloud.net/) is an open-source screen capture and file sharing app for
 Windows, macOS and Linux. XBackBone ships a ScreenCloud **uploader plugin** that you install
@@ -9,7 +9,7 @@ straight from a link — no manual file editing.
 ## Set up
 
 1. Sign in to your XBackBone instance.
-2. Open **Integrations** from your profile menu.
+2. Open **Integrations** from the top menu.
 3. On the **ScreenCloud** card, click **Copy install link**.
 4. In ScreenCloud, open the uploader/plugin settings and choose to **install a plugin from a URL**,
    then paste the link. ScreenCloud downloads and installs the XBackBone uploader.
@@ -34,17 +34,19 @@ upload new resources; the ScreenCloud plugin has no built-in way to delete them.
 change the token and host later from the plugin's **Upload Settings** dialog inside ScreenCloud.
 
 ::: warning Keep your install link private
-The link lets anyone who has it install a plugin carrying an upload token for your account — treat
-it like a password. If it leaks, revoke the issued tokens from **Profile → Tokens**; copy a fresh
-link to rotate them.
+Anyone who has the link can upload to your account, so treat it like a password. It stops working after
+one hour. If it leaks before that, wait until it expires, then revoke the ScreenCloud tokens you don't
+recognize from **Profile → Tokens**.
 :::
 
 ## Troubleshooting
 
+- **The link can't be downloaded.** It is older than one hour: reload the **Integrations** page and copy a
+  new one.
 - **Uploads fail with a 401 / "Unauthenticated".** The token was revoked or the config is stale —
-  copy a fresh install link from **Integrations** and reinstall the plugin (or update the token in
+  install the plugin again with a new link from **Integrations** (or update the token in
   the plugin's settings dialog).
-- **Links point to the wrong host.** Copy a fresh install link after changing your instance's
+- **Links point to the wrong host.** Install the plugin again after changing your instance's
   `APP_URL`; the URL is baked into the plugin config at generation time.
 
 ## See also

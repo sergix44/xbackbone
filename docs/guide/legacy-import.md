@@ -5,7 +5,7 @@ working. The old instance is only read, never changed.
 
 You can run the import in two ways:
 
-- During setup, from the [web installer](/guide/installation#_4-run-the-guided-installer)'s import
+- During setup, from the [web installer](/guide/installation#run-the-installer)'s import
   step, or
 - Any time afterwards, from the command line.
 
@@ -35,7 +35,7 @@ Old links can only be redirected if the new instance answers on the address of t
   tools need a new configuration from the **Integrations** page.
 - **LDAP login no longer exists.** Users who came from LDAP sign in with the last password they used on
   the old instance. If the old instance made up an email for them, set the real one in
-  **Settings → Users**.
+  **Settings → User Management**.
 - **Tags, personal preferences and the old deletion links** are not migrated.
 
 ## Before you start
@@ -87,7 +87,7 @@ time: users and uploads that are already there are skipped.
 
 | Option | What it does |
 | ------ | ------------ |
-| `--with-previews` | Generates the previews of the imported files. It needs a [queue worker](/guide/installation#_5-background-processing). |
+| `--with-previews` | Generates the previews of the imported files. It needs a [queue worker](/guide/installation#background-processing). |
 | `--orphans=admin` | Gives the uploads without an owner to the first administrator, instead of skipping them. Add `--admin-id` to choose another user. |
 | `--on-missing-file=fail` | Stops when a file is missing from the old storage, instead of skipping it. |
 

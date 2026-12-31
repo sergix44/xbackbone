@@ -12,13 +12,15 @@ do not clone the core application directly for a production install — see
 
 ## Requirements
 
-- **PHP 8.4 or newer** with the typical Laravel extensions:
-  `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `mbstring`, `openssl`, `pcre`, `pdo`,
-  `session`, `tokenizer`, `xml`, plus `gd` (or `imagick`) and `exif` for image previews.
+- **PHP 8.4 or newer** with these extensions: `ctype`, `curl`, `dom`, `fileinfo`, `ftp`, `iconv`,
+  `mbstring`, `openssl`, `pdo`, `simplexml`, `tokenizer`, `xml` and `zip`, plus the PDO driver of
+  your database (`pdo_sqlite`, `pdo_mysql` or `pdo_pgsql`).
+- **`gd` or `imagick`** for image previews, and `exif` to rotate photos the right way. PDF and SVG
+  previews need `imagick`; PDFs also need Ghostscript.
 - **Composer 2**.
 - A **web server** (nginx, Apache, Caddy, …) or PHP-FPM behind one.
 - A **database**: SQLite (default), MySQL/MariaDB, or PostgreSQL.
-- *Optional:* **ffmpeg** for video thumbnails, and **Redis** if you prefer it for cache/queues.
+- *Optional:* **ffmpeg** for video previews, and **Redis** if you prefer it for cache and queues.
 
 ## 1. Create the project
 
@@ -35,27 +37,15 @@ XBackBone 4 is available as a release candidate. Composer only installs stable r
 so `--stability=RC` is required until 4.0.0 is out.
 :::
 
-This leaves you with a ready-to-configure instance in the `xbackbone/` directory.
+This leaves you with a new instance in the `xbackbone/` directory. There is nothing to edit by hand: the
+installer writes your settings to `.env`, and you can change them [later](/guide/configuration).
 
 ::: tip The `xbb` console
 The skeleton ships a console binary named **`xbb`** (the XBackBone equivalent of Laravel's
 `artisan`). Run management commands with `php xbb <command>` from the project root.
 :::
 
-## 2. Configure the environment
-
-The `.env` file already exists with an application key. At minimum, set your public URL:
-
-```dotenv
-APP_ENV=production
-APP_DEBUG=false
-APP_URL=https://files.example.com
-```
-
-You can leave the database and storage settings untouched for now — the web installer will write
-them for you. See [Configuration](/guide/configuration) for the full reference.
-
-## 3. Point your web server at `public/`
+## 2. Point your web server at `public/`
 
 The document root **must** be the `public/` directory. A minimal nginx example:
 
@@ -66,6 +56,7 @@ server {
     root /var/www/xbackbone/public;
 
     index index.php;
+    client_max_body_size 512M;
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;
@@ -79,50 +70,80 @@ server {
 }
 ```
 
-Make sure the web server user can write to `storage/` and `bootstrap/cache/`.
+Use HTTPS for a public instance. Browsers only allow passkeys on secure addresses.
 
-## 4. Run the guided installer
+Make sure the web server user can write to `storage/`, `bootstrap/cache/` and `.env`, where the
+installer saves your settings. With SQLite it must also be able to write to the project folder, where the
+database is created as `xbb.db`.
+
+### Allow larger uploads
+
+By default PHP only accepts files up to 2 MB. Raise both limits in your `php.ini`, then restart PHP:
+
+```ini
+upload_max_filesize = 512M
+post_max_size = 512M
+```
+
+nginx has its own limit, `client_max_body_size`, which is 1 MB unless you set it as in the example
+above. The upload panel shows the largest file PHP accepts.
+
+## 3. Run the guided installer {#run-the-installer}
 
 Open your instance in a browser. Until the application is installed, all traffic is redirected to
 the installer at **`/install`**. The wizard walks you through:
 
-1. **Application URL** and basic settings.
-2. **Database** connection (SQLite / MySQL / PostgreSQL) — migrations run automatically.
-3. **Storage backend** — local disk, S3, FTP or SFTP (see [Storage backends](/guide/storage)).
-4. **Admin account** — your first user.
-5. *Optional:* **Legacy import** from an existing XBackBone instance
-   (see [Legacy import](/guide/legacy-import)).
+1. **Application**: the public URL, and a check of the server requirements.
+2. **Database**: SQLite, MySQL/MariaDB or PostgreSQL. The tables are created for you.
+3. **Storage**: local disk, S3, FTP or SFTP (see [Storage backends](/guide/storage)).
+4. **Queue and scheduler**: the commands for [background processing](#background-processing), with your
+   paths already filled in. If you can't run a worker, choose here to process jobs synchronously.
+5. **Administrator**: your first user.
+6. **Import**: optionally, the users and uploads of an XBackBone 3 instance (see
+   [Legacy import](/guide/legacy-import)).
 
-Once finished, the installer locks itself and the app becomes available.
+Once finished, the installer locks itself and you can sign in.
 
-## 5. Background processing
+## 4. Set up background processing {#background-processing}
 
-Media previews and other slow work run on the queue, and some maintenance runs on a schedule.
-For production, run a queue worker and the scheduler.
+Previews are generated by a queue worker, and a scheduled task cleans up old jobs. Skip the worker if you
+chose synchronous processing: uploads are then slower, and large files may not get a preview.
 
-Run a queue worker (with a supervisor such as `systemd` or Supervisor):
+Keep the worker running with a service manager. With systemd, create
+`/etc/systemd/system/xbackbone-worker.service`:
 
-```bash
-php xbb queue:work --tries=3
+```ini
+[Unit]
+Description=XBackBone queue worker
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+Restart=always
+RestartSec=5
+WorkingDirectory=/var/www/xbackbone
+ExecStart=/usr/bin/php /var/www/xbackbone/xbb queue:work --tries=2 --max-time=3600
+
+[Install]
+WantedBy=multi-user.target
 ```
 
-Add the Laravel scheduler to cron:
+Then start it:
+
+```bash
+sudo systemctl enable --now xbackbone-worker
+```
+
+Add the scheduler to the crontab of the same user:
 
 ```txt
 * * * * * cd /var/www/xbackbone && php xbb schedule:run >> /dev/null 2>&1
 ```
 
-::: warning Previews need a worker
-Thumbnails are generated asynchronously by a queued job. If no worker is running, uploads still
-succeed but previews will not appear until the job is processed.
+::: tip Previews don't appear?
+Uploads work without a worker, but their previews wait until one is running.
 :::
 
-## 6. Cache for production
-
-After deploying (and after each upgrade), cache the framework files:
-
-```bash
-php xbb optimize
-```
-
-Your instance is now ready. Next: [Configuration](/guide/configuration).
+Your instance is ready. Next: [connect a client](/clients/) or see the
+[configuration](/guide/configuration).

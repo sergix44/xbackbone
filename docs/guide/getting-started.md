@@ -17,7 +17,7 @@ screenshot and getting a shareable link can be a single keypress.
   land on your instance automatically, with the link copied to your clipboard.
 - **Keep things private.** Make uploads public or private, protect them with a password, or set
   them to expire automatically.
-- **Stay organized.** Browse, search and manage everything you've shared from your dashboard.
+- **Stay organized.** Browse, search and manage everything you've shared from the gallery.
 - **Keep an eye on activity.** A timeline records your account activity — uploads, logins, token,
   passkey and two-factor changes — and admins get an instance-wide feed.
 - **Own your data.** Run XBackBone on your own server, with the storage backend of your choice.
@@ -27,19 +27,18 @@ screenshot and getting a shareable link can be a single keypress.
 Once you have access to an instance (your own or one you've been invited to):
 
 1. **Sign in** to your XBackBone instance.
-2. From the **dashboard**, drag a file onto the upload area — or create a **paste** or a
-   **shortened link** instead.
+2. Drag a file onto the **Gallery**, or click **New** to choose one, paste some text or shorten a link.
 3. XBackBone gives you a **short share link**. Copy it and send it anywhere.
 4. Made a typo in a paste? Open it and choose **Edit**. The link stays the same.
-5. Open the resource to set its **visibility** (public or private), add an optional **password**,
-   or give it an **expiration** date.
+5. Uploads are public to anyone with the link. From the Gallery you can hide one, or open its settings to
+   add a **password** or an **expiration** date.
 
 That's the whole loop: upload, share, manage.
 
 ## Connect a capture tool
 
 For the fastest workflow, wire up a screen-capture client so sharing is automatic. XBackBone can
-generate a ready-to-use configuration for you from the **Integrations** area of your profile.
+generate a ready-to-use configuration for you from the **Integrations** page.
 
 See [Supported clients](/clients/) for the full list and setup steps.
 

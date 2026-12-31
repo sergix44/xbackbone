@@ -1,10 +1,11 @@
 import { defineConfig } from 'vitepress'
 
 const description =
-  'XBackBone is a simple, self-hosted, lightweight file and media sharing platform ' +
-  'with first-class support for instant sharing tools.'
+  'Self-hosted file sharing. Your capture tool uploads the screenshot to your own server ' +
+  'and puts a short link on your clipboard.'
 
-const repo = 'https://github.com/sergix44/xbackbone'
+const repo = 'https://github.com/sergix44/XBackBone'
+const site = 'https://xbackbone.app'
 
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
@@ -23,23 +24,25 @@ export default defineConfig({
 
   head: [
     ['link', { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' }],
-    ['meta', { name: 'theme-color', content: '#2f7df1' }],
+    ['meta', { name: 'theme-color', content: '#317bfb' }],
     ['meta', { property: 'og:type', content: 'website' }],
     ['meta', { property: 'og:locale', content: 'en' }],
     ['meta', { property: 'og:title', content: 'XBackBone' }],
     ['meta', { property: 'og:description', content: description }],
-    ['meta', { property: 'og:image', content: '/logo.png' }],
-    ['meta', { name: 'twitter:card', content: 'summary' }],
+    ['meta', { property: 'og:image', content: `${site}/og.png` }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
   ],
 
   sitemap: {
-    hostname: 'https://xbackbone.app',
+    hostname: site,
   },
 
   themeConfig: {
     // https://vitepress.dev/reference/default-theme-config
     logo: '/logo.png',
-    siteTitle: 'XBackBone',
+    siteTitle: '<b>X</b>Back<b>Bone</b>',
 
     nav: [
       { text: 'Docs', link: '/guide/getting-started', activeMatch: '/guide/' },
@@ -47,7 +50,7 @@ export default defineConfig({
       {
         text: 'More',
         items: [
-          { text: 'Releases', link: `${repo}/releases` },
+          { text: 'Changelog', link: `${repo}/blob/master/CHANGELOG.md` },
           { text: 'v3 docs', link: '/v3/', target: '_blank', rel: 'noreferrer' },
         ],
       },

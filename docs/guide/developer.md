@@ -12,7 +12,7 @@ XBackBone is distributed as a monorepo composed of two parts:
 | Part | Description |
 | ---- | ----------- |
 | **`core`** | The full XBackBone application — a Laravel + Livewire app that implements all the logic. It is published as the `xbackbone/core` Composer package. |
-| **`app`** | A minimal installation skeleton (config, bootstrap and public entrypoint) that pulls `xbackbone/core` in as a Composer dependency. |
+| **`app`** | A minimal installation skeleton (`.env`, bootstrap files, storage and public entrypoint) that pulls `xbackbone/core` in as a Composer dependency. |
 
 The skeleton boots the core package and remaps its public, storage and environment paths to the
 skeleton root. Keeping the application logic in a versioned package means an instance can be
@@ -37,8 +37,8 @@ deployed `app` instance you use `php xbb <command>`.
 ## Core concepts
 
 The two central concepts are **users** and **resources**. A *resource* represents anything that
-can be shared — an uploaded file (image, video, audio, PDF, text, or generic file), a paste, a
-shortened link, or a directory.
+can be shared: an uploaded file (image, video, audio, PDF, text or anything else), a paste or a
+shortened link.
 
 - **Content-addressed storage.** Files are stored under a fingerprint derived from their contents,
   so identical uploads are stored only once.
@@ -53,7 +53,7 @@ storage backends are plain [Flysystem](https://flysystem.thephpleague.com/) disk
 
 ## REST API
 
-XBackBone exposes a **versioned REST API** (currently **v1**) for uploading and managing resources
+XBackBone exposes a **versioned REST API** (currently **v1**) for uploading and deleting resources
 programmatically, authenticated with [Sanctum](https://laravel.com/docs/sanctum) bearer tokens. It
 is what every [client integration](/clients/) — ShareX and friends — uses under the hood.
 
@@ -82,7 +82,7 @@ php artisan key:generate
 # Run migrations
 php artisan migrate
 
-# Start the dev servers (Vite + PHP)
+# Start Vite and PHP, each in its own terminal
 npm run dev
 php artisan serve
 ```

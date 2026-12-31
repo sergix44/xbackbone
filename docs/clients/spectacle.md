@@ -1,6 +1,6 @@
 # Spectacle & KDE Share menu
 
-<Badge type="tip" text="Linux" /> <Badge type="tip" text="KDE" /> <Badge type="tip" text="Available" />
+<Badge type="tip" text="Linux" /> <Badge type="tip" text="KDE" />
 
 XBackBone integrates with KDE's [Purpose](https://api.kde.org/frameworks/purpose/html/index.html)
 framework, which powers the **Share** menu across KDE. Once installed, an **Upload to
