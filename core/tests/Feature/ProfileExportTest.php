@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use XBB\Actions\Resource\StoreResource;
 use XBB\Livewire\User\Profile;
 use XBB\Models\Properties\ResourceType;
 use XBB\Models\Resource;
@@ -109,6 +111,28 @@ test('the export skips resources without a stored file', function () {
     $response = $this->actingAs($user)->get(route('user.profile.export'))->assertOk();
 
     expect(zipEntries($response->streamedContent()))->toBe(['here.png' => 'here-bytes']);
+});
+
+test('the export includes pastes, and still no links', function () {
+    Queue::fake();
+
+    $user = User::factory()->create();
+    $store = app(StoreResource::class);
+
+    $titled = $store($user, data: 'first paste', name: 'notes.txt', mime: 'text/plain');
+    $sameTitle = $store($user, data: 'second paste', name: 'notes.txt', mime: 'text/plain');
+    $untitled = $store($user, data: 'third paste', mime: 'text/plain');
+    $slashed = $store($user, data: 'fourth paste', name: 'Q1/Q2', mime: 'text/plain');
+    $store($user, data: 'https://example.com');
+
+    $response = $this->actingAs($user)->get(route('user.profile.export'))->assertOk();
+
+    expect(zipEntries($response->streamedContent()))->toEqual([
+        'notes.txt' => 'first paste',
+        "notes-{$sameTitle->code}.txt" => 'second paste',
+        "{$untitled->code}.txt" => 'third paste',
+        'Q1-Q2' => 'fourth paste',
+    ]);
 });
 
 test('the export requires authentication', function () {
