@@ -61,6 +61,20 @@ test('the api endpoint forbids deleting another users resource', function () {
     expect(Resource::find($resource->id))->not->toBeNull();
 });
 
+test('the api endpoint requires a token that can delete', function (array $abilities, int $status) {
+    $user = User::factory()->create();
+    $resource = Resource::factory()->for($user)->create();
+
+    $this->withToken($user->createToken('test', $abilities)->plainTextToken)
+        ->deleteJson(route('api.v1.resources.destroy', $resource->code))
+        ->assertStatus($status);
+
+    expect(Resource::find($resource->id) === null)->toBe($status === 204);
+})->with([
+    'upload only' => [['resource:upload'], 403],
+    'upload and delete' => [['resource:upload', 'resource:delete'], 204],
+]);
+
 test('the api endpoint requires authentication', function () {
     $resource = Resource::factory()->create();
 

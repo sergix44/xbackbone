@@ -105,6 +105,16 @@ test('shortens a url into a link resource', function () {
     expect($response->json('data.deletion_url'))->toContain('signature=');
 });
 
+test('fails when the token cannot upload', function () {
+    $token = User::factory()->create()->createToken('test', ['resource:delete'])->plainTextToken;
+
+    $this->withToken($token)
+        ->postJson(route('api.v1.upload'), ['data' => 'some notes'])
+        ->assertForbidden();
+
+    expect(Resource::query()->count())->toBe(0);
+});
+
 test('fails when not authenticated', function () {
     $this->postJson(route('api.v1.upload'), [
         'file' => UploadedFile::fake()->image('screen.jpg'),
