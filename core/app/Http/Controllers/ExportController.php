@@ -37,6 +37,13 @@ class ExportController extends Controller
                 ->whereNotNull('fingerprint')
                 ->cursor()
                 ->each(function (Resource $resource) use ($zip, &$usedNames) {
+                    // Pastes have no physical file, their content lives in the database.
+                    if ($resource->has_inline_content) {
+                        $zip->addFile($this->resolveEntryName($resource, $usedNames), $resource->data);
+
+                        return;
+                    }
+
                     $stream = Storage::readStream($resource->storage_path);
 
                     if ($stream === null) {
@@ -62,6 +69,9 @@ class ExportController extends Controller
     private function resolveEntryName(Resource $resource, array &$usedNames): string
     {
         $name = $resource->filename ?: trim(($resource->name ?: $resource->code).'.'.$resource->extension, '.');
+
+        // A paste title is free text, and a slash in it would create folders in the archive.
+        $name = str_replace(['/', '\\'], '-', $name);
 
         if (isset($usedNames[$name])) {
             $extension = pathinfo($name, PATHINFO_EXTENSION);
